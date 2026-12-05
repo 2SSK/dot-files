@@ -2,7 +2,7 @@
 //   Alt+a         show or hide the terminal                    Alt+j / Alt+k  next / previous terminal
 //   Alt+Shift+a   a new terminal                               Alt+h / Alt+l  the split to the left / right
 //   Alt+s         split the terminal                           Alt+e          terminal <-> editor (focus)
-//   Ctrl+Shift+w  close this terminal
+//   Ctrl+Shift+w  close this terminal                          Alt+m          the terminal maximised, or back
 // Ctrl+b the sidebar, Ctrl+p find a file, Ctrl+Shift+f search in files. And the nvim way through
 // lists: Ctrl+n/p in pickers and suggestions, j/k and a/A/r/d (new file, new folder, rename, delete)
 // in the file explorer, l opens; Ctrl+h/l back to the editor.
@@ -10,6 +10,7 @@
 	{ "key": "alt+a", "command": "workbench.action.terminal.toggleTerminal" },
 	{ "key": "alt+shift+a", "command": "workbench.action.terminal.new" },
 	{ "key": "alt+s", "command": "workbench.action.terminal.split" },
+	{ "key": "alt+m", "command": "workbench.action.toggleMaximizedPanel" },
 	{ "key": "alt+j", "command": "workbench.action.terminal.focusNext", "when": "terminalFocus" },
 	{ "key": "alt+k", "command": "workbench.action.terminal.focusPrevious", "when": "terminalFocus" },
 	{ "key": "alt+h", "command": "workbench.action.terminal.focusPreviousPane", "when": "terminalFocus" },

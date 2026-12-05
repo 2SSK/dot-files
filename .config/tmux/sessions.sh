@@ -5,7 +5,7 @@
 #   sessions.sh            pick
 #   sessions.sh --list     the names, most recent first
 if [[ ${1:-} == --list ]]; then
-	# (not the floating windows' companion sessions, float-*: prefix t opens those)
+	# (not the floating windows' companion sessions, float-*: prefix - opens those)
 	tmux list-sessions -F '#{session_activity} #{session_name}' 2>/dev/null | sort -rn | cut -d' ' -f2- | grep -v '^float-' || true
 	exit
 fi

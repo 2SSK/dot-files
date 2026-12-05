@@ -37,8 +37,8 @@ t() { tmux -S "$SOCK" "$@"; }
 	[[ $output == *' s '*'split-window -v -c "#{pane_current_path}"'* ]]
 }
 
-@test "prefix t: a floating window on the session's own companion session; inside it, t closes it" {
-	run t list-keys -T prefix t
+@test "prefix -: a floating window on the session's own companion session; inside it, - closes it" {
+	run t list-keys -T prefix -
 	[[ $output == *'if-shell -F "#{m:float-*,#{session_name}}" { detach-client }'* ]]
 	[[ $output == *"display-popup -E"*"TMUX= tmux new-session -A -s 'float-#{session_name}' -c '#{pane_current_path}' ';' set-option status off"* ]]
 	# the popup's command, as its shell runs it (detached here: no client to show it)

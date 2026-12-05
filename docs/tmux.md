@@ -20,7 +20,7 @@ Plugins are pinned in `packages/plugins.txt` and installed by `setup.sh` into
 | `Ctrl+h/j/k/l` | Resize the pane (repeatable) |
 | `m` | Zoom the pane |
 | `Ctrl+←` / `Ctrl+→` | Move the window left / right |
-| `t` | A floating window for this session (a popup on its own companion session, `float-<session>`, started where the pane is): what runs there, such as `make test`, keeps running when it's closed and is as you left it when `t` opens it again; inside it `t` closes it, and copy mode works as anywhere. The session picker leaves these out |
+| `-` | A floating window for this session (a popup on its own companion session, `float-<session>`, started where the pane is): what runs there, such as `make test`, keeps running when it's closed and is as you left it when `-` opens it again; inside it `-` closes it, and copy mode works as anywhere. The session picker leaves these out |
 | `Space` | Session picker (fzf in a popup): Enter goes, a new name makes one, Ctrl-X kills; `ts` in a shell |
 | `y` | Toggle typing into all panes at once |
 | `v` | Save the session now (resurrect) |

@@ -20,7 +20,7 @@ setup() {
 @test "al adds this year's LICENSE, and won't replace one" {
 	run al
 	[ "$status" -eq 0 ]
-	grep -qx "Copyright (c) $(date +%Y) Saurav Singh Karmwar" LICENSE
+	grep -qx "   Copyright $(date +%Y) Saurav Singh Karmwar" LICENSE
 	run al
 	[ "$status" -eq 1 ]
 }

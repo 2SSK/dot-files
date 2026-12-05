@@ -27,6 +27,7 @@ yanks go to the system clipboard, `x` and a visual `p` don't overwrite what you 
 | `Alt+a` | show or hide the terminal (from the editor or the terminal) |
 | `Alt+Shift+a` | a new terminal |
 | `Alt+s` | split the terminal; `Alt+h` / `Alt+l` move between its splits |
+| `Alt+m` | the terminal maximised (the whole window), or back to its usual size |
 | `Alt+j` / `Alt+k` | the next / previous terminal; `Ctrl+Shift+w` closes one |
 | `Alt+e` | focus: the terminal and the editor, back and forth |
 | `Ctrl+b`, `Space e` | show or hide the sidebar |
