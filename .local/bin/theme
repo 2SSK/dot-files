@@ -64,6 +64,7 @@ silicon.tmTheme  yazi/flavors/desktop.yazi/tmtheme.xml -
 yazi-theme.toml  yazi/theme.toml    -
 fontconfig.conf  fontconfig/fonts.conf -
 herdr.toml       herdr/config.toml  pgrep -x herdr >/dev/null && herdr server reload-config
+palette.json     -                  pgrep -u "$UID" -x emacs >/dev/null && emacsclient -e '(desktop-theme-apply)'
 vscodium/colors.json -              desktop vscodium
 EOF
 }

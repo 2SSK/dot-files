@@ -54,7 +54,7 @@ with [GNU Stow](https://www.gnu.org/software/stow/): `stow .` links, `stow -R .`
 | [desktop-shell](docs/desktop-shell.md) | sway's shell: the bar, panels, keys and settings |
 | [i3](docs/i3.md) · [notes](docs/notes.md) | the minimal i3 session; notes and to-dos |
 | [theme](docs/theme.md) | how a theme is rendered and applied |
-| [shell](docs/shell.md) · [tmux](docs/tmux.md) · [nvim](docs/nvim.md) · [git](docs/git.md) | the terminal side |
+| [shell](docs/shell.md) · [tmux](docs/tmux.md) · [nvim](docs/nvim.md) · [emacs](docs/emacs.md) · [git](docs/git.md) | the terminal side |
 | [vscodium](docs/vscodium.md) | the GUI editor: minimal, vim keys, the desktop theme |
 | [ai](docs/ai.md) · [music](docs/music.md) · [postgres](docs/postgres.md) · [vm](docs/vm.md) | tools |
 
