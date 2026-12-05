@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# A retro look for kitty: its own CRT and TFT shaders (curve, scanlines, an LCD's pixel grid, a faint
+# tint in the theme's accent), tuned in the theme's kitty-retro.pipeline (templates/kitty-retro.pipeline).
+#   desktop retro on | off | toggle | status
+# On writes ~/.local/state/desktop/kitty-retro.conf, which kitty.conf includes: the shaders, and an
+# opaque background (the CRT shader needs one). Off removes it. Open kittys reload their config
+# (SIGUSR1); new ones start as set.
+set -euo pipefail
+# shellcheck source-path=SCRIPTDIR/../../../.. source=.local/lib/desktop/state.sh
+source "$(dirname "$(readlink -f "$0")")/../state.sh"
+
+conf="$desktop_state/kitty-retro.conf"
+
+reload() {
+	pkill -USR1 -u "$UID" -x kitty 2>/dev/null || true
+	# the opacity too, in windows that started before the change (dynamic_background_opacity)
+	local opacity=1 s
+	if [[ ! -e $conf ]]; then
+		read -r _ mode < <(current_theme)
+		[[ $mode == dark ]] && opacity=0.9
+	fi
+	for s in "${XDG_RUNTIME_DIR:-/run/user/$UID}"/kitty-*; do
+		[[ -S $s ]] && kitten @ --to "unix:$s" set-background-opacity --all "$opacity" >/dev/null 2>&1 || true
+	done
+}
+
+on() {
+	mkdir -p "$desktop_state"
+	cat >"$conf" <<EOF
+# Written by desktop retro on; desktop retro off removes it.
+custom_shaders $desktop_state/theme/kitty-retro.pipeline
+background_opacity 1
+EOF
+	reload
+	echo "retro on"
+}
+
+off() {
+	rm -f "$conf"
+	reload
+	echo "retro off"
+}
+
+case ${1:-toggle} in
+on) on ;;
+off) off ;;
+toggle) if [[ -e $conf ]]; then off; else on; fi ;;
+status) if [[ -e $conf ]]; then echo on; else echo off; fi ;;
+*) echo "usage: desktop retro on | off | toggle | status" >&2 && exit 2 ;;
+esac

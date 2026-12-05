@@ -130,6 +130,11 @@ thock() {
 	desktop thock "$@"
 }
 
+# retro [on|off]: kitty's CRT and TFT shaders (desktop retro), toggled when no word is given
+retro() {
+	desktop retro "$@"
+}
+
 # myip: the address on the local network, and the one the internet sees
 myip() {
 	ip -4 route get 1.1.1.1 | awk '{ for (i = 1; i < NF; i++) if ($i == "src") print "Local:    " $(i + 1) }'

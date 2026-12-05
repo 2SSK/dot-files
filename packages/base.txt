@@ -3,6 +3,9 @@
 #   @name     packages/extra/<name>.sh       -  not needed on that distro
 quickshell                  @quickshell
 kitty                       kitty
+# the compiler kitty builds custom shaders with (desktop retro: CRT, TFT); not a dependency of the
+# kitty package
+shader-slang                -
 copyq                       copyq
 libnotify                   libnotify
 gammastep                   gammastep

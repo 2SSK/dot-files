@@ -138,6 +138,8 @@ def variables(theme, family, mode, state):
             if m == mode:
                 values[key] = colour
                 values[f"{key}_x"] = colour.lstrip("#")
+                # 0-1 numbers, as shaders take colours: "0.537, 0.706, 0.980"
+                values[f"{key}_f"] = ", ".join(f"{int(colour[i:i + 2], 16) / 255:.3f}" for i in (1, 3, 5))
     return values
 
 
