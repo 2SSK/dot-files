@@ -7,7 +7,7 @@ Glyph {
 
 	glyph: Icons.g("power")
 	color: Theme.error
-	font.pixelSize: Theme.iconSize
+	font.pixelSize: Theme.barIconSize
 
 	MouseArea {
 		anchors.fill: parent

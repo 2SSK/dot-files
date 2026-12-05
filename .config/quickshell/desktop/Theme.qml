@@ -74,10 +74,13 @@ Singleton {
 		return Math.round(size * textScale);
 	}
 	readonly property int fontSize: Math.round(Config.bar.size * 0.4) // 16 px at a 40 px bar
+	// the bar's own text and icons: the island's as fontSize; the static bar a size up (16 px at its 35)
+	readonly property int barFontSize: Config.island ? fontSize : Math.round(Config.bar.size * 0.46)
 	// capsules sit this far inside the bar on every side, so their round ends run parallel to the
 	// island's: a capsule's radius is the bar's less this gap
 	readonly property int barInset: Math.round(Config.bar.size * 0.15)
 	readonly property int iconSize: fontSize + 4
+	readonly property int barIconSize: barFontSize + 4
 
 	FileView {
 		id: file

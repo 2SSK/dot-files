@@ -17,6 +17,7 @@ Line {
 	Glyph {
 		glyph: root.glyph
 		color: root.tint
+		font.pixelSize: Theme.barIconSize
 	}
 
 	Label {
@@ -28,7 +29,7 @@ Line {
 		width: Math.max(implicitWidth, widest.width)
 		text: root.value
 		color: root.tint
-		font.pixelSize: Config.vertical ? Theme.fontSize - 3 : Theme.fontSize
+		font.pixelSize: Config.vertical ? Theme.barFontSize - 3 : Theme.barFontSize
 
 		TextMetrics {
 			id: widest

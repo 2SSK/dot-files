@@ -42,7 +42,7 @@ Item {
 			glyph: Icons.g("video")
 			filled: Recorder.recording
 			color: Recorder.recording ? Theme.error : Theme.fg
-			font.pixelSize: Theme.iconSize
+			font.pixelSize: Theme.barIconSize
 
 			SequentialAnimation on opacity {
 				running: Recorder.recording
@@ -67,7 +67,7 @@ Item {
 			visible: Recorder.recording
 			text: Format.clock(Recorder.seconds)
 			color: Theme.error
-			font.pixelSize: Config.vertical ? Theme.fontSize - 5 : Theme.fontSize // "10:00" fits a side bar's pill
+			font.pixelSize: Config.vertical ? Theme.barFontSize - 5 : Theme.barFontSize // "10:00" fits a side bar's pill
 		}
 	}
 

@@ -4,7 +4,7 @@
         "step": 5
     },
     "bar": {
-        "capsules": false,
+        "capsules": true,
         "center": [
             "clock"
         ],
@@ -20,7 +20,7 @@
             "notifications"
         ],
         "size": 35,
-        "style": "island"
+        "style": "static"
     },
     "brightness": {
         "step": 5

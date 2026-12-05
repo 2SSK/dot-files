@@ -22,8 +22,8 @@ Line {
 
 			required property SystemTrayItem modelData
 
-			implicitWidth: Theme.fontSize + 2
-			implicitHeight: Theme.fontSize + 2
+			implicitWidth: Theme.barFontSize + 2
+			implicitHeight: Theme.barFontSize + 2
 
 			IconImage {
 				anchors.fill: parent

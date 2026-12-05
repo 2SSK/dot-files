@@ -14,7 +14,7 @@ Glyph {
 
 	color: active ? Theme.primary : idleColor
 	filled: active
-	font.pixelSize: Theme.iconSize - 1
+	font.pixelSize: Theme.barIconSize - 1
 	font.weight: Font.Normal
 
 	MouseArea {

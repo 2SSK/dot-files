@@ -6,7 +6,7 @@ import qs
 Glyph {
 	glyph: Icons.g("layout-grid")
 	color: Theme.primary
-	font.pixelSize: Theme.iconSize + 1
+	font.pixelSize: Theme.barIconSize + 1
 
 	MouseArea {
 		anchors.fill: parent

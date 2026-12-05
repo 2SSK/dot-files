@@ -108,7 +108,8 @@ Item {
 				required property string modelData
 				required property int index
 
-				readonly property bool present: widget.item?.present ?? true
+				// a widget that hasn't loaded (or failed to) takes no room and draws no empty chip
+				readonly property bool present: widget.item ? (widget.item.present ?? true) : false
 				readonly property bool flush: widget.item?.flush ?? false
 				// a present widget somewhere before this one, which the separator divides it from
 				readonly property bool follows: {
@@ -194,7 +195,7 @@ Item {
 			color: root.pill ? Theme.bg : root.alertCrit ? Theme.error : Theme.warning
 			font.family: Theme.fontBar
 			font.weight: Theme.barWeight
-			font.pixelSize: root.vertical ? Theme.fontSize - 3 : Theme.fontSize
+			font.pixelSize: root.vertical ? Theme.barFontSize - 3 : Theme.barFontSize
 		}
 	}
 }

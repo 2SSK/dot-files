@@ -23,7 +23,7 @@ Item {
 
 		Glyph {
 			glyph: Icons.g("stack-2")
-			font.pixelSize: Theme.iconSize - 2
+			font.pixelSize: Theme.barIconSize - 2
 			font.weight: Font.Normal
 			color: root.out ? Theme.primary : hover.containsMouse ? Theme.fg : Theme.fgMuted
 		}
@@ -33,7 +33,7 @@ Item {
 			font.weight: Theme.barWeight
 			text: WindowManager.scratchpad
 			color: root.out ? Theme.primary : hover.containsMouse ? Theme.fg : Theme.fgMuted
-			font.pixelSize: Theme.fontSize - 1
+			font.pixelSize: Theme.barFontSize - 1
 		}
 	}
 

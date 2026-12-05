@@ -115,7 +115,7 @@ Line {
 							text: root.roman(chip.modelData)
 							color: numeral.tint
 							font.family: Theme.fontBar
-							font.pixelSize: root.vertical ? Theme.fontSize - 5 : Theme.fontSize - 3
+							font.pixelSize: root.vertical ? Theme.barFontSize - 5 : Theme.barFontSize - 3
 							font.weight: Font.Bold
 
 							Behavior on color {
@@ -145,7 +145,7 @@ Line {
 			id: widestNumeral
 
 			font.family: Theme.fontBar
-			font.pixelSize: Theme.fontSize - 3
+			font.pixelSize: Theme.barFontSize - 3
 			font.weight: Font.Bold
 			text: root.numbers.map(n => root.roman(n)).reduce((a, b) => b.length > a.length ? b : a, "")
 		}
@@ -293,7 +293,7 @@ Line {
 			text: parent.label
 			color: Theme.primaryText
 			font.family: Theme.fontBar
-			font.pixelSize: Theme.fontSize - 3
+			font.pixelSize: Theme.barFontSize - 3
 			font.weight: Theme.barWeight
 		}
 	}

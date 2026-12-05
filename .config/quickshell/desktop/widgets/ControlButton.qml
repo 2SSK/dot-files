@@ -5,6 +5,6 @@ import qs
 BarButton {
 	glyph: Icons.g("adjustments-horizontal")
 	active: Panel.controlOpen
-	font.pixelSize: Theme.iconSize
+	font.pixelSize: Theme.barIconSize
 	onClicked: Panel.toggleControl("home")
 }

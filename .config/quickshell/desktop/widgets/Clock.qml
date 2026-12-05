@@ -5,7 +5,7 @@ import qs.services
 
 // The clock, and what just happened in its place: a level (volume, mic, brightness) or Caps/Num Lock
 // for osd.timeout, or a timed event coming up (calendar.nextUp minutes before); a small red dot beside
-// it while recording, quiet enough for the recording itself. Static: "07:01 UTC · 12:31 PM Mon, Nov 02",
+// it while recording, quiet enough for the recording itself. Static: "12:31 PM · Mon, Nov 02",
 // the event in place of the date, a
 // level as icon, track and number. Island: the 24-hour time in a slot of one fixed size, everything
 // else swapped in inside it, a level as its icon and a short track. A side bar stacks hours over
@@ -27,8 +27,6 @@ Item {
 	readonly property var next: Events.nextUp
 	readonly property int minutes: next ? Math.max(1, Math.ceil((next.at - clock.date) / 60000)) : 0
 	readonly property string what: next ? (next.event.text.length > 28 ? next.event.text.slice(0, 27) + "…" : next.event.text) : ""
-	// the same moment on a UTC wall clock (formatDateTime only speaks local time)
-	readonly property date utc: new Date(clock.date.getTime() + clock.date.getTimezoneOffset() * 60000)
 	// what the pill shows on the island and a side bar: the newest news first
 	readonly property string showing: osd ? "osd" : next ? "event" : "time"
 
@@ -151,7 +149,7 @@ Item {
 	component BarText: Label {
 		font.family: Theme.fontBar
 		font.weight: Theme.barWeight
-		font.pixelSize: root.vertical ? Theme.fontSize - 3 : Theme.fontSize
+		font.pixelSize: root.vertical ? Theme.barFontSize - 3 : Theme.barFontSize
 		lineHeight: 0.9
 	}
 
@@ -167,7 +165,7 @@ Item {
 			textFormat: Text.StyledText
 			readonly property string dot: `<font color="${Theme.fgMuted}">&nbsp;&nbsp;·&nbsp;&nbsp;</font>` // room either side
 			readonly property string tail: root.next ? `<font color="${Theme.primary}">${root.escaped(root.what)} in ${root.minutes} min</font>` : `<font color="${Theme.fgMuted}">${Qt.formatDateTime(clock.date, "ddd, MMM dd")}</font>`
-			text: `<font color="${Theme.fgMuted}">${Qt.formatDateTime(root.utc, "hh:mm")} UTC</font>${dot}${root.recording ? `<font color="${Theme.error}">●</font>&nbsp;` : ""}${Qt.formatDateTime(clock.date, "h:mm AP")}${dot}${tail}`
+			text: `${root.recording ? `<font color="${Theme.error}">●</font>&nbsp;` : ""}${Qt.formatDateTime(clock.date, "h:mm AP")}${dot}${tail}`
 		}
 	}
 
@@ -262,7 +260,7 @@ Item {
 			Glyph {
 				glyph: Icons.g("calendar")
 				color: Theme.primary
-				font.pixelSize: Theme.iconSize - 2
+				font.pixelSize: Theme.barIconSize - 2
 			}
 
 			BarText {
@@ -284,7 +282,7 @@ Item {
 				anchors.verticalCenter: parent.verticalCenter
 				glyph: root.osdGlyph
 				color: root.osdTint
-				font.pixelSize: Theme.iconSize - 2
+				font.pixelSize: Theme.barIconSize - 2
 			}
 
 			Rectangle {
@@ -333,7 +331,7 @@ Item {
 			Glyph {
 				glyph: root.osdGlyph
 				color: root.osdTint
-				font.pixelSize: Theme.iconSize - 2
+				font.pixelSize: Theme.barIconSize - 2
 			}
 
 			BarText {

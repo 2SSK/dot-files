@@ -17,7 +17,7 @@ Line {
 		glyph: Notifications.dnd ? Icons.g("bell-off") : Icons.g("bell")
 		page: "notifications"
 		idleColor: Notifications.dnd ? Theme.fgMuted : Theme.fg
-		font.pixelSize: Theme.iconSize
+		font.pixelSize: Theme.barIconSize
 		buttons: Qt.LeftButton | Qt.RightButton
 		onClicked: Notifications.dnd = !Notifications.dnd // the right button (the left one opens the page)
 
@@ -39,5 +39,6 @@ Line {
 		color: Notifications.unread > 0 && !Notifications.dnd ? Theme.fg : Theme.fgMuted
 		font.family: Theme.fontBar
 		font.weight: Theme.barWeight
+		font.pixelSize: Theme.barFontSize
 	}
 }
