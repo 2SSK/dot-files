@@ -79,7 +79,7 @@ history expansions like `!!` are shown for confirmation before they run.
 | `mkcd <dir>` | Create a directory and enter it |
 | `extract <archive>` | Unpack tar.*, zip, rar, 7z, gz, bz2, xz, zst into the current directory |
 | `killport <port>` | Stop whatever listens on a TCP port |
-| `thock [klack args]` | Turn mechanical key sounds on or off; follows the laptop keyboard unless given `--device` (Klack is installed by hand, not by `setup.sh`) |
+| `thock [pack]`, `thock pack <name>` | Mechanical key sounds on or off (`desktop thock`), on every keyboard: one Klack each, Bluetooth ones too once `packages/system.sh keyboards` gives them a by-path link, and a watcher for one that reconnects. The pack is Cherry MX Blue PBT when fetched (`thock pack cherrymx-blue-pbt`: one of [mechsim's](https://github.com/cjlangan/mechsim) Mechvibes packs, cut into Klack's one-sound-per-key layout), else `mechanical`. Klack is installed by hand into `/usr/local/bin`; packs live in `~/.local/share/klack`, out of the repo |
 
 ## Aliases
 

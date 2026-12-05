@@ -1,0 +1,3 @@
+# Bluetooth keyboards (the Corne) get a /dev/input/by-path link as wired ones have, named by their
+# address: Klack, behind the thock key sounds, lists only by-path devices. (packages/system.sh keyboards)
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_BUS}=="bluetooth", ENV{ID_INPUT_KEYBOARD}=="1", ATTRS{uniq}=="?*", SYMLINK+="input/by-path/bluetooth-$attr{device/uniq}-event-kbd"

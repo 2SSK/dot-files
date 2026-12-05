@@ -3,7 +3,7 @@
 # (Timeshift and the subvolumes it leaves out), the boot menu and the login screen. Installs the tracked files under
 # system/ into / and enables services; a no-op when everything is already in place.
 # usage: system.sh            every part that applies to this machine (system.sh --plan lists them)
-#        system.sh <part>...  just those: memory locale services power lid timeshift grub sddm libvirt docker subvolumes
+#        system.sh <part>...  just those: memory locale services power lid timeshift grub sddm libvirt docker keyboards subvolumes
 #        system.sh grub --preview  the boot menu in a small QEMU window (nothing installed)
 set -euo pipefail
 
@@ -180,6 +180,13 @@ power() { # TLP alone (auto-cpufreq fights it over the CPU), with system/etc/tlp
 		[[ -e $d/../power/control ]] && echo on | sudo tee "$d/../power/control" >/dev/null
 	done
 	return 0
+}
+
+keyboards() { # Bluetooth keyboards get a by-path link (Klack, the thock key sounds, sees only those)
+	put etc/udev/rules.d/70-desktop-bluetooth-keyboards.rules
+	((changed)) || return 0
+	sudo udevadm control --reload
+	sudo udevadm trigger --subsystem-match=input --action=change
 }
 
 lid() { # closing the lid only locks; logind rereads its config on SIGHUP (a restart would end sessions)
@@ -477,11 +484,12 @@ plan() {
 	[[ -x $root/usr/bin/sddm ]] && parts+=(sddm)
 	[[ -x $root/usr/bin/virsh ]] && parts+=(libvirt)
 	[[ -x $root/usr/bin/dockerd ]] && parts+=(docker)
+	[[ -x $root/usr/bin/bluetoothctl ]] && parts+=(keyboards)
 	echo "${parts[*]}"
 }
 
 usage() {
-	echo 'usage: system.sh [--plan | part...]   parts: memory locale services power lid timeshift grub sddm libvirt docker subvolumes' >&2
+	echo 'usage: system.sh [--plan | part...]   parts: memory locale services power lid timeshift grub sddm libvirt docker keyboards subvolumes' >&2
 	echo '       system.sh grub --preview         (no args: every part that applies here; see --plan)' >&2
 	exit 2
 }
@@ -495,7 +503,7 @@ esac
 parts=("$@")
 ((${#parts[@]})) || read -ra parts <<<"$(plan)"
 for part in "${parts[@]}"; do
-	case $part in memory | locale | services | power | lid | timeshift | grub | sddm | libvirt | docker | subvolumes) ;; *) usage ;; esac
+	case $part in memory | locale | services | power | lid | timeshift | grub | sddm | libvirt | docker | keyboards | subvolumes) ;; *) usage ;; esac
 done
 for part in "${parts[@]}"; do
 	changed=0
@@ -505,6 +513,7 @@ for part in "${parts[@]}"; do
 	services) services ;;
 	libvirt) libvirt ;;
 	docker) docker_daemon ;;
+	keyboards) keyboards ;;
 	lid) lid ;;
 	power) power ;;
 	timeshift) timeshift ;;

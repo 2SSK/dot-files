@@ -1,0 +1,165 @@
+#!/usr/bin/env bash
+# Mechanical key sounds with Klack (built by hand into /usr/local/bin), on every keyboard: the laptop's
+# and Bluetooth ones (the Corne), each its own Klack, as Klack hears one device; a watcher starts one
+# for a keyboard that connects (or reconnects) while the sounds are on. The shell's thock runs it.
+#   desktop thock [toggle] [pack]   on, or off when on
+#   desktop thock on [pack] | off
+#   desktop thock pack <name>       fetch a mechsim pack (Mechvibes sounds, github.com/cjlangan/mechsim)
+#                                   and cut it into Klack's one-sound-per-key layout
+#   desktop thock packs             the packs here
+# A pack is a folder in ~/.local/share/klack (by name) or a path; the one picked last (thock <pack>),
+# else cherrymx-blue-pbt when it's there, else mechanical. Packs stay out of the repo: their licences are unstated. Klack lists only devices
+# under /dev/input/by-path, which a Bluetooth keyboard gets from packages/system.sh keyboards.
+set -euo pipefail
+
+packs="${XDG_DATA_HOME:-$HOME/.local/share}/klack"
+by_path="${DESKTOP_INPUT_BY_PATH:-/dev/input/by-path}"
+runtime="${XDG_RUNTIME_DIR:-/tmp}/desktop"
+watcher="$runtime/thock-watch.pid"
+chosen="${XDG_STATE_HOME:-$HOME/.local/state}/desktop/thock-pack" # the pack picked last
+volume="${THOCK_VOLUME:-0.7}"
+mechsim="https://raw.githubusercontent.com/cjlangan/mechsim/HEAD/audio"
+
+pack_dir() { # <name or path>: the pack's folder
+	local p=${1:-}
+	if [[ -z $p ]]; then
+		p="$(cat "$chosen" 2>/dev/null || true)"
+		[[ -n $p && -d $(pack_dir "$p") ]] || p=""
+	fi
+	if [[ -z $p ]]; then
+		if [[ -d $packs/cherrymx-blue-pbt ]]; then p=cherrymx-blue-pbt; else p=mechanical; fi
+	fi
+	[[ $p == */* ]] && { echo "$p" && return; }
+	echo "$packs/$p"
+}
+
+keyboards() { # the keyboards Klack can be given: their by-path names
+	local link
+	for link in "$by_path"/*-event-kbd; do
+		[[ -e $link ]] && basename "$link"
+	done
+	return 0
+}
+
+on_device() { # <by-path name>: the Klack on it, if any
+	pgrep -u "$UID" -f -- "klack .*-d $1( |$)" || true
+}
+
+start() { # <pack folder> <by-path name>
+	[[ -n $(on_device "$2") ]] && return 0
+	klack -s "$1" -v "$volume" -d "$2" -b >/dev/null 2>&1 || echo "thock: no sound for $2" >&2
+}
+
+watch() { # <pack folder>: a Klack for each keyboard as it connects; the stale one goes when it leaves
+	local pack=$1 line name
+	udevadm monitor --udev --subsystem-match=input | while read -r line; do
+		# add and remove, and change (packages/system.sh keyboards triggers one to make the links)
+		[[ $line =~ \ (add|change|remove)\ .*event ]] || continue
+		sleep 0.5 # its by-path link, made by udev just after
+		for name in $(keyboards); do start "$pack" "$name"; done
+		# a keyboard gone: its Klack can't hear anything more
+		pgrep -u "$UID" -af -- "klack .*-d " | while read -r pid args; do
+			name="${args##*-d }" && name="${name%% *}"
+			[[ -e $by_path/$name ]] || kill "$pid" 2>/dev/null || true
+		done
+	done
+}
+
+running() {
+	pgrep -u "$UID" -x klack >/dev/null && return 0
+	[[ -s $watcher ]] && kill -0 "$(cat "$watcher")" 2>/dev/null
+}
+
+on() { # [pack]
+	command -v klack >/dev/null || { echo "thock: klack isn't installed (see docs/shell.md)" >&2 && return 1; }
+	local pack name n=0
+	pack="$(pack_dir "${1:-}")"
+	[[ -d $pack ]] || { echo "thock: no pack $pack (desktop thock pack <name>)" >&2 && return 1; }
+	if [[ -n ${1:-} ]]; then # picked: the one thock uses from now on
+		mkdir -p "${chosen%/*}" && echo "$1" >"$chosen"
+	fi
+	for name in $(keyboards); do
+		start "$pack" "$name"
+		n=$((n + 1))
+	done
+	((n)) || { echo "thock: no keyboard found in $by_path" >&2 && return 1; }
+	mkdir -p "$runtime"
+	setsid -f "$0" _watch "$pack" >/dev/null 2>&1
+	echo "thock on: ${pack##*/}, $n keyboard$( ((n == 1)) || echo s)"
+}
+
+off() {
+	# the watcher leads its own session (setsid): its group takes udevadm monitor with it
+	[[ -s $watcher ]] && kill -- "-$(cat "$watcher")" 2>/dev/null
+	rm -f "$watcher"
+	pkill -u "$UID" -x klack 2>/dev/null || true
+	echo "thock off"
+}
+
+# Mechvibes packs keep every key in one sound file: config.json gives each key code its start and
+# length (ms). The codes are the PC's scan codes: the main keys match Linux's, the extended ones
+# (0xE0 prefixed, as 0x0E00 or 0xE000 here) are mapped by hand.
+pack() { # <name>
+	local name=${1:-}
+	[[ $name =~ ^[a-z0-9-]+$ ]] || { echo "usage: desktop thock pack <name> (one of mechsim's: cherrymx-blue-pbt, holy-pandas, ...)" >&2 && return 2; }
+	local tmp
+	tmp="$(mktemp -d)"
+	trap 'rm -rf "$tmp"' RETURN
+	curl -fsSL --max-time 30 -o "$tmp/config.json" "$mechsim/$name/config.json" || { echo "thock: no pack '$name' at mechsim" >&2 && return 1; }
+	local sound
+	sound="$(jq -r '.sound' "$tmp/config.json")"
+	[[ $sound =~ ^[A-Za-z0-9._-]+$ ]] || { echo "thock: odd sound file name in $name" >&2 && return 1; }
+	curl -fsSL --max-time 120 -o "$tmp/$sound" "$mechsim/$name/$sound"
+	cut_pack "$tmp/config.json" "$tmp/$sound" "$packs/$name"
+	echo "thock: pack $name ready (desktop thock on $name, or thock)"
+}
+
+cut_pack() { # <config.json> <sound file> <out folder>: one wav per key, key_<name>.wav as Klack names them
+	local out=$3 key start length
+	rm -rf "$out.new" && mkdir -p "$out.new"
+	while read -r key start length; do
+		ffmpeg -nostdin -loglevel error -y -ss "$(awk -v ms="$start" 'BEGIN { printf "%.3f", ms / 1000 }')" \
+			-t "$(awk -v ms="$length" 'BEGIN { printf "%.3f", ms / 1000 }')" -i "$2" -ar 44100 -ac 2 -c:a pcm_s16le "$out.new/$key.wav"
+	done < <(
+		python3 - "$1" "${DESKTOP_KEY_CODES:-/usr/include/linux/input-event-codes.h}" <<'PY'
+import json, re, sys
+config = json.load(open(sys.argv[1]))
+names = {}
+for m in re.finditer(r"^#define (KEY_[A-Z0-9_]+)\s+(\d+)\b", open(sys.argv[2]).read(), re.M):
+    names.setdefault(int(m[2]), m[1].lower())
+# extended keys: the scan code's low byte after 0xE0 -> Linux's code
+extended = {0x1C: 96, 0x1D: 97, 0x35: 98, 0x37: 99, 0x38: 100, 0x45: 119, 0x47: 102, 0x48: 103,
+            0x49: 104, 0x4B: 105, 0x4D: 106, 0x4F: 107, 0x50: 108, 0x51: 109, 0x52: 110, 0x53: 111,
+            0x5B: 125, 0x5C: 126, 0x5D: 127}
+seen = set()
+for code, value in config.get("defines", {}).items():
+    if not (isinstance(value, list) and len(value) == 2):
+        continue
+    code = int(code)
+    linux = code if code < 0x100 else extended.get(code & 0xFF)
+    name = names.get(linux)
+    if name and name not in seen:
+        seen.add(name)
+        print(name, int(value[0]), int(value[1]))
+PY
+	)
+	[[ -e $out.new/key_a.wav ]] && cp "$out.new/key_a.wav" "$out.new/01.wav" # any key without its own
+	printf '# %s\n\nFrom mechsim (github.com/cjlangan/mechsim, MIT), whose sounds come from Mechvibes; cut into one\nsound per key by desktop thock pack. Keys without their own play 01.wav.\n' "${out##*/}" >"$out.new/README.md"
+	rm -rf "$out" && mv "$out.new" "$out"
+}
+
+case ${1:-toggle} in
+on) on "${2:-}" ;;
+off) off ;;
+toggle) if running; then off; else on "${2:-}"; fi ;;
+pack) pack "${2:-}" ;;
+packs) ls "$packs" 2>/dev/null ;;
+_watch)
+	echo $$ >"$watcher"
+	watch "$2"
+	;;
+*) if [[ -d $(pack_dir "$1") ]]; then if running; then off; else on "$1"; fi; else
+	echo "usage: desktop thock [toggle|on] [pack] | off | pack <name> | packs" >&2
+	exit 2
+fi ;;
+esac

@@ -123,14 +123,11 @@ killport() {
 	fuser -k -TERM "$1/tcp" || echo "nothing on port $1"
 }
 
-# thock [klack args]: mechanical key sounds on, or off if they're on (klack is built by hand, into
-# /usr/local/bin; its sound packs are in ~/.local/share/klack)
+# thock [pack]: mechanical key sounds on every keyboard (Bluetooth ones too), or off if they're on;
+# thock pack <name> fetches one of mechsim's packs. desktop thock does it (Klack, built by hand into
+# /usr/local/bin; packs in ~/.local/share/klack)
 thock() {
-	if pgrep -x klack >/dev/null; then
-		pkill -x klack && echo "thock off"
-	else
-		klack -s "${XDG_DATA_HOME:-$HOME/.local/share}/klack/mechanical" -v 0.7 -b "$@" && echo "thock on"
-	fi
+	desktop thock "$@"
 }
 
 # myip: the address on the local network, and the one the internet sees

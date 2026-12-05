@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# packages/system.sh against a throwaway root, with fake sudo/systemctl/virsh/usermod/sysctl.
+# packages/system.sh against a throwaway root, with fake sudo/systemctl/virsh/usermod/sysctl/udevadm.
 
 setup() {
 	# never the real login screen (system.sh shares their backgrounds and colours with us)
@@ -9,7 +9,7 @@ setup() {
 	mkdir -p "$SYSTEM_ROOT" "$BATS_TEST_TMPDIR/bin"
 	# sudo runs the command; the others only record what they were asked to do
 	printf '#!/bin/sh\n"$@"\n' >"$BATS_TEST_TMPDIR/bin/sudo"
-	for tool in systemctl virsh usermod sysctl; do
+	for tool in systemctl virsh usermod sysctl udevadm; do
 		# shellcheck disable=SC2016 # $* and $CALLS expand when the fake runs
 		printf '#!/bin/sh\necho "%s $*" >>"$CALLS"\n' "$tool" >"$BATS_TEST_TMPDIR/bin/$tool"
 	done
@@ -287,6 +287,19 @@ sddm_fakes() { # a rendered theme, and a fake magick that copies the image
 	[ ! -e "$SYSTEM_ROOT/etc/sddm.conf.d/10-desktop.conf" ]
 	run "$SYSTEM" sddm
 	[[ $output == *"sddm: already in place"* ]]
+}
+
+@test "keyboards: Bluetooth keyboards get a by-path link, udev reloaded once" {
+	run "$SYSTEM" keyboards
+	[ "$status" -eq 0 ]
+	grep -q 'ENV{ID_BUS}=="bluetooth".*SYMLINK+="input/by-path/bluetooth-$attr{device/uniq}-event-kbd"' \
+		"$SYSTEM_ROOT/etc/udev/rules.d/70-desktop-bluetooth-keyboards.rules"
+	grep -q 'udevadm control --reload' "$CALLS"
+	grep -q 'udevadm trigger --subsystem-match=input --action=change' "$CALLS"
+	rm "$CALLS"
+	run "$SYSTEM" keyboards
+	[[ $output == *"keyboards: already in place"* ]]
+	[ ! -e "$CALLS" ]
 }
 
 @test "lid: closing it only locks, and logind rereads its config without a restart" {
