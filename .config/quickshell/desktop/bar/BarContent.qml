@@ -15,9 +15,9 @@ Item {
 	required property ShellScreen screen
 	readonly property bool vertical: Config.vertical
 	readonly property bool pill: Config.island && Config.bar.capsules
-	// the static bar: room at both ends; the island's capsules: the same gap at the ends as above and
-	// below them; else room for its round ends
-	readonly property int pad: !Config.island ? 20 : Config.bar.capsules ? Theme.barInset : Math.round(Config.bar.size / 3)
+	// capsules: the same gap at the ends as above and below them; else room for the island's round
+	// ends, and the static bar keeps the same room
+	readonly property int pad: Config.bar.capsules ? Theme.barInset : Math.round(Config.bar.size / 3)
 	readonly property real gap: pill ? Theme.barInset : Config.island ? 18 : 40 // between the centre and either side
 	// the island's pills are as long as each other, the clock in the very middle; without pills that
 	// padding would only show as a gap, so the parts sit side by side, every gap the same

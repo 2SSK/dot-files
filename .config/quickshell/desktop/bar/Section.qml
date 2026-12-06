@@ -79,7 +79,7 @@ Item {
 		anchors.centerIn: parent
 		anchors.verticalCenterOffset: root.alert ? 5 : 0
 		vertical: root.vertical
-		spacing: root.chips ? Theme.barInset : root.pill ? 14 : Config.island ? 18 : 10
+		spacing: root.chips ? Theme.barInset : root.pill ? 14 : 18
 		opacity: root.alert ? 0 : 1
 		enabled: !root.alert // its clicks go to the warning meanwhile
 

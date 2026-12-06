@@ -163,9 +163,9 @@ Item {
 			id: wide
 
 			textFormat: Text.StyledText
-			readonly property string dot: `<font color="${Theme.fgMuted}">&nbsp;&nbsp;·&nbsp;&nbsp;</font>` // room either side
-			readonly property string tail: root.next ? `<font color="${Theme.primary}">${root.escaped(root.what)} in ${root.minutes} min</font>` : `<font color="${Theme.fgMuted}">${Qt.formatDateTime(clock.date, "ddd, MMM dd")}</font>`
-			text: `${root.recording ? `<font color="${Theme.error}">●</font>&nbsp;` : ""}${Qt.formatDateTime(clock.date, "h:mm AP")}${dot}${tail}`
+			// "11:01 AM, Tuesday, Oct/13/2026"; an event coming up in place of the date
+			readonly property string tail: root.next ? `<font color="${Theme.primary}">${root.escaped(root.what)} in ${root.minutes} min</font>` : Qt.formatDateTime(clock.date, "dddd, MMM/dd/yyyy")
+			text: `${root.recording ? `<font color="${Theme.error}">●</font>&nbsp;` : ""}${Qt.formatDateTime(clock.date, "h:mm AP")}, ${tail}`
 		}
 	}
 

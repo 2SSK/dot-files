@@ -5,10 +5,11 @@ import Quickshell
 import qs
 import qs.services
 
-// This screen's workspaces. Static: its five as chips in Roman numerals, always there:
-// an accent that slides to where you are, a faint tint with windows, just a dim numeral when empty. Island:
-// only those in use, as short capsules across the bar, the one showing a taller one; a capsule grows
-// in as a workspace appears and shrinks away as it goes. An urgent one is red.
+// This screen's workspaces. Static: those in use, as chips with their numbers in kanji (一 二 … 十);
+// the one you're on a light chip with dark text, one showing on a screen without the focus a dimmer
+// light one, the others dark chips; an urgent one red. Island: only those in use, as short capsules
+// across the bar, the one showing a taller one; a capsule grows in as a workspace appears and
+// shrinks away as it goes. An urgent one is red.
 Line {
 	id: root
 
@@ -21,77 +22,55 @@ Line {
 	readonly property real dot: Math.round(Config.bar.size * 0.3)
 
 	vertical: Config.vertical
-	spacing: 8
+	spacing: chips ? Theme.barInset : 8
 
-	// ---- static: the chips, an accent sliding under them to the one showing
-	// this screen's five: 6–10 on the laptop panel while a monitor has 1–5 (desktop displays), else
-	// 1–5; and any other in use here, after them
-	readonly property int first: here.length > 0 && Math.min(...here.map(ws => ws.num)) > 5 ? 6 : 1
-	readonly property var numbers: [0, 1, 2, 3, 4].map(i => first + i).concat(here.map(ws => ws.num).filter(n => n < first || n > first + 4)).sort((a, b) => a - b)
-	readonly property int showing: here.find(ws => ws.visible)?.num ?? 0
-	readonly property var romans: ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+	// ---- static: the kanji chips
+	readonly property var numbers: here.map(ws => ws.num).sort((a, b) => a - b)
+	readonly property var kanji: ["〇", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"]
 
-	function roman(n: int): string {
-		return romans[n] ?? String(n);
+	function numeral(n: int): string {
+		return kanji[n] ?? String(n);
 	}
 
-	Item {
+	Line {
 		visible: root.chips
-		implicitWidth: chipRow.implicitWidth
-		implicitHeight: chipRow.implicitHeight
+		vertical: root.vertical
+		spacing: Theme.barInset
 
-		Rectangle {
-			id: accent
+		Repeater {
+			model: root.chips ? root.numbers : []
 
-			readonly property Item at: chipRepeater.count, chipRepeater.itemAt(root.numbers.indexOf(root.showing))
+			delegate: Rectangle {
+				id: chip
 
-			visible: !!at
-			x: at?.x ?? 0
-			y: at?.y ?? 0
-			width: at?.width ?? 0
-			height: at?.height ?? 0
-			radius: Theme.radiusSmall
-			color: at?.workspace?.focused === false ? Qt.alpha(Theme.primary, 0.55) : Theme.primary
+				required property int modelData
+				readonly property var workspace: root.here.find(ws => ws.num === modelData)
+				readonly property bool focused: workspace?.focused ?? false
+				readonly property bool shown: workspace?.visible ?? false
+				readonly property bool urgent: (workspace?.urgent ?? false) && !focused
 
-			Behavior on x {
-				NumberAnimation {
-					duration: Theme.normal
-					easing.type: Theme.curve
+				implicitWidth: root.vertical ? root.thick : Math.max(root.thick + 12, label.implicitWidth + 20)
+				implicitHeight: root.thick
+				radius: Theme.radiusSmall
+				color: urgent ? Theme.error : focused ? Theme.fg : shown ? Qt.alpha(Theme.fg, 0.55) : Qt.alpha(Theme.fg, hover.containsMouse ? 0.16 : 0.09)
+
+				Behavior on color {
+					enabled: !Theme.switching
+					ColorAnimation {
+						duration: Theme.normal
+						easing.type: Theme.curve
+					}
 				}
-			}
 
-			Behavior on y {
-				NumberAnimation {
-					duration: Theme.normal
-					easing.type: Theme.curve
-				}
-			}
-		}
+				UiText {
+					id: label
 
-		Line {
-			id: chipRow
-
-			vertical: root.vertical
-			spacing: Theme.barInset
-
-			Repeater {
-				id: chipRepeater
-
-				model: root.numbers
-
-				delegate: Rectangle {
-					id: chip
-
-					required property int modelData
-					readonly property var workspace: root.here.find(ws => ws.num === modelData) ?? WindowManager.workspaces.find(ws => ws.num === modelData)
-					readonly property bool on: modelData === root.showing
-					readonly property bool full: !!workspace && !on
-
-					implicitWidth: root.vertical ? root.thick : Math.max(root.thick + 10, widestNumeral.width + 18)
-					implicitHeight: root.thick
-					radius: Theme.radiusSmall
-					// with windows a faint tint of the text colour, empty just the dim numeral: right on any scheme
-					color: workspace?.urgent && !on ? Theme.error : on ? "transparent" : Qt.alpha(Theme.fg, full ? (hover.containsMouse ? 0.16 : 0.08) : hover.containsMouse ? 0.06 : 0)
+					anchors.centerIn: parent
+					text: root.numeral(chip.modelData)
+					color: chip.focused || chip.shown || chip.urgent ? Theme.bg : Theme.fg
+					font.family: Theme.fontBar
+					font.pixelSize: root.vertical ? Theme.barFontSize - 4 : Theme.barFontSize - 2
+					font.weight: Font.Bold
 
 					Behavior on color {
 						enabled: !Theme.switching
@@ -100,54 +79,17 @@ Line {
 							easing.type: Theme.curve
 						}
 					}
+				}
 
-					Column {
-						id: numeral
+				MouseArea {
+					id: hover
 
-						readonly property color tint: (chip.on && chip.workspace?.focused !== false) || chip.workspace?.urgent ? Theme.primaryText : chip.full ? Theme.fg : Qt.alpha(Theme.fg, 0.35)
-
-						anchors.centerIn: parent
-
-						UiText {
-							id: label
-
-							anchors.horizontalCenter: parent.horizontalCenter
-							text: root.roman(chip.modelData)
-							color: numeral.tint
-							font.family: Theme.fontBar
-							font.pixelSize: root.vertical ? Theme.barFontSize - 5 : Theme.barFontSize - 3
-							font.weight: Font.Bold
-
-							Behavior on color {
-								enabled: !Theme.switching
-								ColorAnimation {
-									duration: Theme.normal
-									easing.type: Theme.curve
-								}
-							}
-						}
-					}
-
-					MouseArea {
-						id: hover
-
-						anchors.fill: parent
-						hoverEnabled: true
-						cursorShape: Qt.PointingHandCursor
-						onClicked: WindowManager.switchTo(chip.modelData)
-					}
+					anchors.fill: parent
+					hoverEnabled: true
+					cursorShape: Qt.PointingHandCursor
+					onClicked: WindowManager.switchTo(chip.modelData)
 				}
 			}
-		}
-
-		// every chip as wide as the widest numeral here
-		TextMetrics {
-			id: widestNumeral
-
-			font.family: Theme.fontBar
-			font.pixelSize: Theme.barFontSize - 3
-			font.weight: Font.Bold
-			text: root.numbers.map(n => root.roman(n)).reduce((a, b) => b.length > a.length ? b : a, "")
 		}
 	}
 
