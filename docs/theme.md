@@ -90,6 +90,7 @@ clocks, big numbers and titles) and the monospace font (terminals, editors, code
 | --- | --- | --- | --- | --- |
 | `inter` *(default)* | Inter | Inter Display | JetBrainsMono Nerd Font | `inter-font`, `ttf-jetbrains-mono-nerd` |
 | `geist` | Geist | Geist | GeistMono Nerd Font | `otf-geist` (AUR), `otf-geist-mono-nerd` |
+| `blex` | IBM Plex Sans | IBM Plex Sans | BlexMono Nerd Font | `ttf-ibm-plex`, `ttf-ibmplex-mono-nerd` |
 | `terminess` | Terminess Nerd Font | Terminess Nerd Font | Terminess Nerd Font | `ttf-terminus-nerd` |
 
 ```sh

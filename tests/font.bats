@@ -28,6 +28,7 @@ collection() { python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))[
 	[ "$status" -eq 0 ]
 	[[ $output == *"* inter"*"Inter + JetBrains Mono"* ]]
 	[[ $output == *"  geist"*"missing: GeistMono Nerd Font"* ]]
+	[[ $output == *"  blex"*"missing: IBM Plex Sans, BlexMono Nerd Font"* ]]
 	[[ $output == *"  terminess"*"missing: Terminess Nerd Font"* ]]
 }
 

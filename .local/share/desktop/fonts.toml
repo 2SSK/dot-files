@@ -19,6 +19,13 @@ display = "Geist"
 mono = "GeistMono Nerd Font"
 packages = "otf-geist (AUR), otf-geist-mono-nerd"
 
+[blex]
+name = "IBM Plex + Blex Mono"
+ui = "IBM Plex Sans"
+display = "IBM Plex Sans"
+mono = "BlexMono Nerd Font"
+packages = "ttf-ibm-plex, ttf-ibmplex-mono-nerd"
+
 [terminess]
 name = "Terminess"
 ui = "Terminess Nerd Font"

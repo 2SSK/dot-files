@@ -35,9 +35,10 @@ def missing(c):
     return [known[c][r] for r in ("ui", "display", "mono") if known[c][r] not in installed]
 
 if what == "list":
+    width = max(map(len, known)) + 1  # the names in a column, however long the longest
     for name, c in known.items():
         gone = list(dict.fromkeys(missing(name)))
-        print(f"{'*' if name == current else ' '} {name:<6} {c['name']}" + (f"  (missing: {', '.join(gone)})" if gone else ""))
+        print(f"{'*' if name == current else ' '} {name:<{width}} {c['name']}" + (f"  (missing: {', '.join(gone)})" if gone else ""))
 elif what == "current":
     print(current)
 elif what == "missing":
