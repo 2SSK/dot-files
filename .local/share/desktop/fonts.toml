@@ -19,9 +19,9 @@ display = "Geist"
 mono = "GeistMono Nerd Font"
 packages = "otf-geist (AUR), otf-geist-mono-nerd"
 
-[sf]
-name = "San Francisco"
-ui = "SF Pro Text"
-display = "SF Compact Display"
-mono = "SF Mono"
-packages = "apple-fonts (AUR; Apple licenses these for its own devices)"
+[terminess]
+name = "Terminess"
+ui = "Terminess Nerd Font"
+display = "Terminess Nerd Font"
+mono = "Terminess Nerd Font"
+packages = "ttf-terminus-nerd"

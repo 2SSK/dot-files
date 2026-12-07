@@ -28,7 +28,7 @@ collection() { python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))[
 	[ "$status" -eq 0 ]
 	[[ $output == *"* inter"*"Inter + JetBrains Mono"* ]]
 	[[ $output == *"  geist"*"missing: GeistMono Nerd Font"* ]]
-	[[ $output == *"  sf"*"missing: SF Pro Text, SF Compact Display, SF Mono"* ]]
+	[[ $output == *"  terminess"*"missing: Terminess Nerd Font"* ]]
 }
 
 @test "current: the saved collection, inter when none is" {
@@ -52,9 +52,9 @@ assert c["fonts"]["scale"] == 1.15 and c["bar"] == {"style": "island"}, c' "$XDG
 }
 
 @test "set: a collection whose fonts aren't installed is refused, nothing changed" {
-	run "$FONT" set sf
+	run "$FONT" set terminess
 	[ "$status" -eq 1 ]
-	[[ $output == *"SF Pro Text"* && $output == *"apple-fonts"* ]]
+	[[ $output == *"Terminess Nerd Font"* && $output == *"ttf-terminus-nerd"* ]]
 	[ -z "$(collection)" ]
 	[ ! -e "$CALLS" ]
 }

@@ -90,7 +90,7 @@ clocks, big numbers and titles) and the monospace font (terminals, editors, code
 | --- | --- | --- | --- | --- |
 | `inter` *(default)* | Inter | Inter Display | JetBrainsMono Nerd Font | `inter-font`, `ttf-jetbrains-mono-nerd` |
 | `geist` | Geist | Geist | GeistMono Nerd Font | `otf-geist` (AUR), `otf-geist-mono-nerd` |
-| `sf` | SF Pro Text | SF Compact Display | SF Mono | `apple-fonts` (AUR; Apple licenses them for its own devices) |
+| `terminess` | Terminess Nerd Font | Terminess Nerd Font | Terminess Nerd Font | `ttf-terminus-nerd` |
 
 ```sh
 desktop font list         # the collections, * the current one, and any font not installed

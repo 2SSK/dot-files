@@ -18,6 +18,7 @@ Column {
 		{ glyph: Icons.g("trash"), on: false, act: () => Notifications.clear(), show: Notifications.history.length > 0 }
 	]
 	property string filter: "all"
+	readonly property bool fill: true // the whole height of the control center, the empty card to its foot
 
 	// days since midnight today when it arrived: 0 today, 1 yesterday, ...
 	function age(notification: var): int {
@@ -31,6 +32,8 @@ Column {
 	spacing: 16
 
 	Row {
+		id: filters
+
 		width: parent.width
 		spacing: 8
 
@@ -106,7 +109,7 @@ Column {
 	Rectangle {
 		visible: root.shown.length === 0
 		width: parent.width
-		height: 120
+		height: Math.max(120, root.height - filters.height - root.spacing)
 		radius: Theme.radiusCard
 		color: Qt.alpha(Theme.surface, 0.6)
 

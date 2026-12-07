@@ -118,7 +118,7 @@ HangingPanel {
 		Rectangle {
 			id: strip
 
-			readonly property real cell: 36
+			readonly property real cell: 42
 
 			visible: root.tabIndex >= 0
 			width: root.tabs.length * cell + 6
@@ -161,7 +161,7 @@ HangingPanel {
 						Glyph {
 							anchors.centerIn: parent
 							glyph: tab.modelData.glyph
-							font.pixelSize: 16
+							font.pixelSize: 20
 							color: tab.on || tabHover.hovered ? Theme.fg : Theme.fgMuted
 
 							Behavior on color {

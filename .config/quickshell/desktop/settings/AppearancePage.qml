@@ -16,7 +16,7 @@ Column {
 	property string mode: ""
 	property var families: []
 	property string applied: "" // "family mode" the last switch made (or being made)
-	readonly property var fontNames: ({ inter: "Inter and JetBrains Mono", geist: "Geist and Geist Mono", sf: "SF Pro Text, SF Compact Display and SF Mono" })
+	readonly property var fontNames: ({ inter: "Inter and JetBrains Mono", geist: "Geist and Geist Mono", terminess: "Terminess Nerd Font, a Terminus for everything" })
 	property string fontError: "" // what desktop font set said, when it refused
 	property string fontPending: "" // picked, while the theme renders it for the apps
 
@@ -276,7 +276,7 @@ Column {
 			label: "Collection"
 			hint: page.fontError || (page.fontNames[Theme.fonts.collection || "inter"] ?? "") + ", everywhere: apps, terminals, browsers and the shell."
 			Choice {
-				options: [{ value: "inter", label: "Inter" }, { value: "geist", label: "Geist" }, { value: "sf", label: "San Francisco" }]
+				options: [{ value: "inter", label: "Inter" }, { value: "geist", label: "Geist" }, { value: "terminess", label: "Terminess" }]
 				value: page.fontPending || Theme.fonts.collection || "inter"
 				onPicked: value => page.chooseFonts(value)
 			}

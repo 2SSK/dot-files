@@ -327,7 +327,7 @@ c = json.load(open(s + "/vscodium/colors.json"))
 assert c["editor.fontFamily"].startswith("GeistMono Nerd Font") and c["terminal.integrated.fontFamily"] == "GeistMono Nerd Font", c
 p = json.load(open(s + "/palette.json"))["fonts"]
 assert {k: p[k] for k in ("collection", "ui", "display", "mono")} == {"collection": "geist", "ui": "Geist", "display": "Geist", "mono": "GeistMono Nerd Font"}, p
-assert p["all"]["sf"]["display"] == "SF Compact Display" and set(p["all"]) == {"inter", "geist", "sf"}, p["all"]
+assert p["all"]["terminess"]["display"] == "Terminess Nerd Font" and set(p["all"]) == {"inter", "geist", "terminess"}, p["all"]
 ' "$STATE"
 	# fontconfig: what browsers and anything asking for sans-serif or monospace get, linked into place
 	[ "$(readlink "$XDG_CONFIG_HOME/fontconfig/fonts.conf")" = "$STATE/fontconfig.conf" ]
@@ -356,8 +356,8 @@ assert "JetBrainsMono Nerd Font" in alias["monospace"], "icons fall back to the 
 	fonts_collection inter
 	"$THEME" set catppuccin --mode dark
 	grep -qx 'font_family JetBrainsMono Nerd Font' "$STATE/kitty.conf"
-	fonts_collection sf
+	fonts_collection terminess
 	"$THEME" set catppuccin --mode dark
-	grep -qx 'font_family SF Mono' "$STATE/kitty.conf"
-	grep -qx 'gtk-font-name=SF Pro Text 11' "$STATE/gtk-settings.ini"
+	grep -qx 'font_family Terminess Nerd Font' "$STATE/kitty.conf"
+	grep -qx 'gtk-font-name=Terminess Nerd Font 11' "$STATE/gtk-settings.ini"
 }
