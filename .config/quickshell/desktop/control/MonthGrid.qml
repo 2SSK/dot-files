@@ -68,8 +68,8 @@ Column {
 			anchors.verticalCenter: parent.verticalCenter
 			text: Qt.formatDate(new Date(root.year, root.month, 1), "MMMM yyyy")
 			font.family: Theme.fontHeading
-			font.pixelSize: Theme.px(16)
-			font.weight: Font.DemiBold
+			font.pixelSize: Theme.size(Theme.px(16))
+			font.weight: Theme.weight(Font.DemiBold)
 		}
 
 		Row {
@@ -92,7 +92,7 @@ Column {
 					text: "Today"
 					color: Theme.primary
 					font.pixelSize: Theme.textLabel
-					font.weight: Font.DemiBold
+					font.weight: Theme.weight(Font.DemiBold)
 				}
 
 				HoverHandler {
@@ -240,7 +240,7 @@ Column {
 								anchors.centerIn: parent
 								text: day.modelData.getDate()
 								color: day.today ? Theme.primaryText : !day.inMonth ? Qt.alpha(Theme.fgMuted, 0.5) : day.weekend ? Theme.fgMuted : Theme.fg
-								font.weight: day.today ? Font.Bold : Font.DemiBold // semibold: solid numbers in the grid
+								font.weight: Theme.weight(day.today ? Font.Bold : Font.DemiBold) // semibold: solid numbers in the grid
 								font.features: ({ tnum: 1 })
 							}
 

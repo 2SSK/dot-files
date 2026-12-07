@@ -103,7 +103,7 @@ Column {
 				width: parent.width
 				text: conn.label
 				elide: Text.ElideRight
-				font.weight: Font.DemiBold
+				font.weight: Theme.weight(Font.DemiBold)
 				font.pixelSize: Theme.textLabel
 			}
 
@@ -375,7 +375,7 @@ Column {
 							text: choice.modelData.label
 							color: choice.on ? Theme.fg : Theme.fgMuted
 							font.pixelSize: Theme.textCaption
-							font.weight: Font.Medium
+							font.weight: Theme.weight(Font.Medium)
 						}
 					}
 

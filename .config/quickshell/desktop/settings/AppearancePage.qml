@@ -175,7 +175,7 @@ Column {
 						anchors.bottomMargin: 10
 						text: swatch.modelData.name ?? swatch.modelData.family
 						color: swatch.ui.fg ?? Theme.fg
-						font.weight: Font.DemiBold
+						font.weight: Theme.weight(Font.DemiBold)
 						font.pixelSize: Theme.textLabel
 					}
 

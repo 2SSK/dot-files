@@ -94,7 +94,7 @@ Column {
 				width: parent.width
 				text: Connectivity.adapter?.name ?? "This laptop"
 				elide: Text.ElideRight
-				font.weight: Font.DemiBold
+				font.weight: Theme.weight(Font.DemiBold)
 			}
 
 			UiText {
@@ -133,7 +133,7 @@ Column {
 
 			color: Theme.fgMuted
 			font.pixelSize: Theme.textLabel
-			font.weight: Font.DemiBold
+			font.weight: Theme.weight(Font.DemiBold)
 		}
 
 		// looking for devices: a turning spinner

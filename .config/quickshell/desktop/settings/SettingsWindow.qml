@@ -76,8 +76,8 @@ FloatingWindow {
 			y: 22
 			text: "Settings"
 			font.family: Theme.fontHeading
-			font.pixelSize: Theme.px(20)
-			font.weight: Font.DemiBold
+			font.pixelSize: Theme.size(Theme.px(20))
+			font.weight: Theme.weight(Font.DemiBold)
 		}
 
 		Column {
@@ -120,7 +120,7 @@ FloatingWindow {
 							anchors.verticalCenter: parent.verticalCenter
 							text: entry.modelData.title
 							color: entry.on ? Theme.primaryText : Theme.fg
-							font.weight: Font.Medium
+							font.weight: Theme.weight(Font.Medium)
 						}
 					}
 
@@ -163,8 +163,8 @@ FloatingWindow {
 		UiText {
 			text: root.pages.find(p => p.key === root.page)?.title ?? ""
 			font.family: Theme.fontHeading
-			font.pixelSize: Theme.px(22)
-			font.weight: Font.DemiBold
+			font.pixelSize: Theme.size(Theme.px(22))
+			font.weight: Theme.weight(Font.DemiBold)
 		}
 
 		TextField {

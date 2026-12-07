@@ -68,7 +68,7 @@ Rectangle {
 			width: parent.width
 			text: root.label
 			elide: Text.ElideRight
-			font.weight: root.active ? Font.DemiBold : Font.Medium
+			font.weight: Theme.weight(root.active ? Font.DemiBold : Font.Medium)
 		}
 
 		UiText {

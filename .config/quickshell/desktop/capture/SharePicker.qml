@@ -20,7 +20,7 @@ Item {
 
 		text: "Share what?"
 		font.family: Theme.fontHeading
-		font.weight: Font.DemiBold
+		font.weight: Theme.weight(Font.DemiBold)
 	}
 
 	ListView {
@@ -96,7 +96,7 @@ Item {
 					width: parent.width
 					text: row.modelData.screen ? `Screen  ${row.modelData.name}` : row.modelData.name
 					elide: Text.ElideRight
-					font.weight: Font.Medium
+					font.weight: Theme.weight(Font.Medium)
 				}
 
 				UiText {

@@ -69,7 +69,7 @@ Rectangle {
 						text: Media.name(chip.modelData)
 						color: chip.on ? Theme.primaryText : Theme.fg
 						font.pixelSize: Theme.textLabel
-						font.weight: Font.Medium
+						font.weight: Theme.weight(Font.Medium)
 					}
 				}
 
@@ -134,7 +134,7 @@ Rectangle {
 			text: root.player?.trackTitle || root.player?.identity || ""
 			elide: Text.ElideRight
 			font.family: Theme.fontHeading
-			font.weight: Font.DemiBold
+			font.weight: Theme.weight(Font.DemiBold)
 		}
 
 		UiText {
@@ -171,7 +171,7 @@ Rectangle {
 				text: `${root.time(root.player?.position ?? 0)} / ${root.time(root.player?.length ?? 0)}`
 				color: Theme.fgMuted
 				font.pixelSize: Theme.textCaption
-				font.weight: Font.Medium
+				font.weight: Theme.weight(Font.Medium)
 			}
 
 			Row {

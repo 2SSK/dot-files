@@ -39,6 +39,6 @@ Line {
 		color: Notifications.unread > 0 && !Notifications.dnd ? Theme.fg : Theme.fgMuted
 		font.family: Theme.fontBar
 		font.weight: Theme.barWeight
-		font.pixelSize: Theme.barFontSize
+		font.pixelSize: Theme.size(Theme.barFontSize)
 	}
 }

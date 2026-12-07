@@ -149,7 +149,7 @@ Item {
 	component BarText: Label {
 		font.family: Theme.fontBar
 		font.weight: Theme.barWeight
-		font.pixelSize: root.vertical ? Theme.barFontSize - 3 : Theme.barFontSize
+		font.pixelSize: Theme.size(root.vertical ? Theme.barFontSize - 3 : Theme.barFontSize)
 		lineHeight: 0.9
 	}
 

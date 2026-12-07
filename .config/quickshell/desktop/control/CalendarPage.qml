@@ -268,7 +268,7 @@ Column {
 		font.family: Theme.fontHeading
 		font.hintingPreference: Theme.hinting
 		font.pixelSize: Theme.textLabel
-		font.weight: Font.DemiBold
+		font.weight: Theme.weight(Font.DemiBold)
 		font.capitalization: Font.AllUppercase
 		font.letterSpacing: 0.6
 	}
@@ -300,7 +300,7 @@ Column {
 			anchors.verticalCenter: parent.verticalCenter
 			text: Qt.formatDate(root.chosen, "dddd, d MMMM")
 			font.family: Theme.fontHeading
-			font.weight: Font.DemiBold
+			font.weight: Theme.weight(Font.DemiBold)
 		}
 
 		Row {

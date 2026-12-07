@@ -135,7 +135,7 @@ HangingPanel {
 			anchors.verticalCenter: parent.verticalCenter
 			text: parent.label
 			font.family: Theme.fontHeading
-			font.weight: Font.DemiBold
+			font.weight: Theme.weight(Font.DemiBold)
 		}
 	}
 

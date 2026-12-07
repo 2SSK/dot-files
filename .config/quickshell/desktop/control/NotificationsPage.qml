@@ -72,7 +72,7 @@ Column {
 					anchors.verticalCenter: parent.verticalCenter
 					text: "Clear all"
 					color: clearHover.hovered && Notifications.history.length > 0 ? Theme.bg : Theme.fg
-					font.weight: Font.Medium
+					font.weight: Theme.weight(Font.Medium)
 				}
 			}
 

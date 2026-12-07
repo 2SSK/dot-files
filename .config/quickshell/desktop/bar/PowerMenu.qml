@@ -82,7 +82,7 @@ HangingPanel {
 							text: action.armed ? "Again" : action.modelData.label
 							color: action.armed ? Theme.primaryText : Theme.fg
 							font.pixelSize: Theme.textCaption
-							font.weight: Font.DemiBold
+							font.weight: Theme.weight(Font.DemiBold)
 						}
 					}
 
@@ -126,7 +126,7 @@ HangingPanel {
 			text: Panel.armed >= 0 ? `Press again to ${Panel.actions[Panel.armed].label.toLowerCase()}.` : "← → pick  ·  Enter runs  ·  1–5 jump"
 			color: Panel.armed >= 0 ? Theme.error : Theme.fgMuted
 			font.pixelSize: Theme.textCaption
-			font.weight: Font.DemiBold
+			font.weight: Theme.weight(Font.DemiBold)
 		}
 	}
 }

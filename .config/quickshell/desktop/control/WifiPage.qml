@@ -217,7 +217,7 @@ Column {
 						width: parent.width
 						text: root.current?.name ?? ""
 						elide: Text.ElideRight
-						font.weight: Font.DemiBold
+						font.weight: Theme.weight(Font.DemiBold)
 						font.pixelSize: Theme.textBody + 1
 					}
 
@@ -325,7 +325,7 @@ Column {
 		leftPadding: 4
 		color: Theme.fgMuted
 		font.pixelSize: Theme.textLabel
-		font.weight: Font.DemiBold
+		font.weight: Theme.weight(Font.DemiBold)
 	}
 
 	component Network: Column {

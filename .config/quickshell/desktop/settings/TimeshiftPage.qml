@@ -125,7 +125,7 @@ Column {
 
 					UiText {
 						text: root.when(snapshot.modelData.name)
-						font.weight: Font.Medium
+						font.weight: Theme.weight(Font.Medium)
 					}
 
 					UiText {

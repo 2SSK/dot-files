@@ -258,7 +258,7 @@ HangingPanel {
 					anchors.centerIn: parent
 					text: cell.emoji ? cell.modelData.char : ""
 					font.family: "Noto Color Emoji"
-					font.pixelSize: 28
+					font.pixelSize: Theme.size(28)
 					scale: cellHover.hovered ? 1.2 : 1
 
 					Behavior on scale {

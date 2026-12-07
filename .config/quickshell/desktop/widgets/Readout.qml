@@ -29,7 +29,7 @@ Line {
 		width: Math.max(implicitWidth, widest.width)
 		text: root.value
 		color: root.tint
-		font.pixelSize: Config.vertical ? Theme.barFontSize - 3 : Theme.barFontSize
+		font.pixelSize: Theme.size(Config.vertical ? Theme.barFontSize - 3 : Theme.barFontSize)
 
 		TextMetrics {
 			id: widest

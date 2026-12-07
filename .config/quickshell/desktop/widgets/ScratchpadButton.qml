@@ -33,7 +33,7 @@ Item {
 			font.weight: Theme.barWeight
 			text: WindowManager.scratchpad
 			color: root.out ? Theme.primary : hover.containsMouse ? Theme.fg : Theme.fgMuted
-			font.pixelSize: Theme.barFontSize - 1
+			font.pixelSize: Theme.size(Theme.barFontSize - 1)
 		}
 	}
 

@@ -53,7 +53,7 @@ Rectangle {
 					y: Math.round((parent.height - height) / 2)
 					text: option.modelData.label
 					color: option.on ? Theme.primaryText : Theme.fg
-					font.weight: Font.Medium
+					font.weight: Theme.weight(Font.Medium)
 				}
 
 				HoverHandler {

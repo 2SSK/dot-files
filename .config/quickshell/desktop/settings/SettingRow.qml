@@ -27,7 +27,7 @@ Rectangle {
 
 		UiText {
 			text: root.label
-			font.weight: Font.Medium
+			font.weight: Theme.weight(Font.Medium)
 		}
 
 		UiText {

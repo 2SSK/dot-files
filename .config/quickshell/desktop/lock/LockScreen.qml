@@ -259,8 +259,8 @@ Scope {
 							text: Qt.formatTime(clock.date, "HH:mm")
 							color: "white"
 							font.family: Theme.fontHeading
-							font.weight: Font.Medium
-							font.pixelSize: 112
+							font.weight: Theme.weight(Font.Medium)
+							font.pixelSize: Theme.size(112)
 							font.letterSpacing: -4
 						}
 					}
@@ -279,8 +279,8 @@ Scope {
 
 							text: Qt.formatDate(clock.date, "dddd, d MMMM")
 							color: Qt.alpha("white", 0.8)
-							font.pixelSize: 15
-							font.weight: Font.DemiBold
+							font.pixelSize: Theme.size(15)
+							font.weight: Theme.weight(Font.DemiBold)
 						}
 					}
 
@@ -338,7 +338,7 @@ Scope {
 								font.family: Theme.fontSans
 								font.hintingPreference: Theme.hinting
 								font.weight: Theme.textWeight
-								font.pixelSize: Theme.px(18)
+								font.pixelSize: Theme.size(Theme.px(18))
 								font.letterSpacing: 2
 								focus: true
 								enabled: !root.checking && !root.ok
@@ -358,7 +358,7 @@ Scope {
 								visible: !root.password
 								text: root.checking ? "Checking…" : "Password"
 								color: Qt.alpha("white", 0.6)
-								font.weight: Font.DemiBold
+								font.weight: Theme.weight(Font.DemiBold)
 							}
 
 							Glyph {

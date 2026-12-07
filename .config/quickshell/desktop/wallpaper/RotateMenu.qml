@@ -60,7 +60,7 @@ Rectangle {
 					anchors.verticalCenter: parent.verticalCenter
 					text: choice.modelData.label
 					color: choice.on ? Theme.primary : Theme.fg
-					font.weight: choice.on ? Font.DemiBold : Font.Normal
+					font.weight: Theme.weight(choice.on ? Font.DemiBold : Font.Normal)
 				}
 
 				Glyph {

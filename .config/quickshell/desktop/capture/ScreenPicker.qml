@@ -53,7 +53,7 @@ Item {
 			anchors.verticalCenter: parent.verticalCenter
 			text: chooser.asking === "record" ? "Record which screen?" : "Screenshot which screen?"
 			font.family: Theme.fontHeading
-			font.weight: Font.DemiBold
+			font.weight: Theme.weight(Font.DemiBold)
 		}
 	}
 
@@ -115,7 +115,7 @@ Item {
 						anchors.horizontalCenter: parent.horizontalCenter
 						text: `${monitor.index + 1}  ${monitor.modelData.name}`
 						font.family: Theme.fontHeading
-						font.weight: Font.DemiBold
+						font.weight: Theme.weight(Font.DemiBold)
 					}
 
 					UiText {

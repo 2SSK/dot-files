@@ -135,7 +135,7 @@ Item {
 					width: parent.width
 					text: block.modelData.text
 					elide: Text.ElideRight
-					font.weight: Font.DemiBold
+					font.weight: Theme.weight(Font.DemiBold)
 					font.pixelSize: Theme.textLabel
 				}
 

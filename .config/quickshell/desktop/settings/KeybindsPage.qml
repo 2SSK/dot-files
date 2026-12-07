@@ -190,7 +190,7 @@ Column {
 					anchors.centerIn: parent
 					text: parent.modelData
 					font.pixelSize: Theme.textLabel
-					font.weight: Font.Medium
+					font.weight: Theme.weight(Font.Medium)
 				}
 			}
 		}

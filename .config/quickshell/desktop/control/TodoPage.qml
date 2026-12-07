@@ -83,7 +83,7 @@ Item {
 							text: root.priorities[choice.modelData].letter
 							color: choice.on ? Theme.bg : choice.colour
 							font.family: Theme.fontHeading
-							font.weight: Font.Bold
+							font.weight: Theme.weight(Font.Bold)
 						}
 
 						MouseArea {
@@ -223,7 +223,7 @@ Item {
 						color: item.level.colour
 						font.family: Theme.fontHeading
 						font.pixelSize: Theme.textLabel
-						font.weight: Font.Bold
+						font.weight: Theme.weight(Font.Bold)
 					}
 
 					MouseArea {
@@ -300,7 +300,7 @@ Item {
 			text: Todo.items.find(item => item.id === root.dragId)?.text ?? ""
 			elide: Text.ElideRight
 			color: Theme.primaryText
-			font.weight: Font.Medium
+			font.weight: Theme.weight(Font.Medium)
 		}
 	}
 }

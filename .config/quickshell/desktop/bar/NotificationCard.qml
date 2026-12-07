@@ -103,7 +103,7 @@ Rectangle {
 					text: root.notification?.summary ?? ""
 					elide: Text.ElideRight
 					font.family: Theme.fontHeading
-					font.weight: Font.DemiBold
+					font.weight: Theme.weight(Font.DemiBold)
 				}
 
 				UiText {
@@ -186,7 +186,7 @@ Rectangle {
 							text: button.modelData.text
 							color: buttonHover.hovered ? Theme.primaryText : Theme.fg
 							font.pixelSize: Theme.textLabel
-							font.weight: Font.Medium
+							font.weight: Theme.weight(Font.Medium)
 						}
 
 						HoverHandler {

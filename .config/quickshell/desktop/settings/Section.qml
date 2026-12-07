@@ -17,7 +17,7 @@ Column {
 		color: Theme.fgMuted
 		font.family: Theme.fontHeading
 		font.pixelSize: Theme.textLabel
-		font.weight: Font.DemiBold
+		font.weight: Theme.weight(Font.DemiBold)
 		font.capitalization: Font.AllUppercase
 		font.letterSpacing: 0.8
 	}

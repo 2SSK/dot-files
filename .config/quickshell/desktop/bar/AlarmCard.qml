@@ -133,15 +133,15 @@ PopupWindow {
 			UiText {
 				text: root.alarm?.label ?? ""
 				font.family: Theme.fontHeading
-				font.pixelSize: Theme.px(16)
-				font.weight: Font.DemiBold
+				font.pixelSize: Theme.size(Theme.px(16))
+				font.weight: Theme.weight(Font.DemiBold)
 			}
 
 			Label {
 				text: root.alarm?.time ?? ""
 				color: Theme.fgMuted
 				font.pixelSize: Theme.textLabel
-				font.weight: Font.Medium
+				font.weight: Theme.weight(Font.Medium)
 			}
 		}
 
@@ -174,7 +174,7 @@ PopupWindow {
 						text: button.modelData.label
 						color: button.modelData.accent ? Theme.primaryText : Theme.fg
 						font.family: Theme.fontHeading
-						font.weight: Font.DemiBold
+						font.weight: Theme.weight(Font.DemiBold)
 					}
 
 					HoverHandler {

@@ -74,7 +74,7 @@ Rectangle {
 			width: parent.width
 			text: root.label
 			elide: Text.ElideRight
-			font.weight: Font.DemiBold
+			font.weight: Theme.weight(Font.DemiBold)
 			font.pixelSize: Theme.textLabel
 		}
 
@@ -96,7 +96,7 @@ Rectangle {
 		width: parent.width - 20
 		text: root.label
 		elide: Text.ElideRight
-		font.weight: Font.Medium
+		font.weight: Theme.weight(Font.Medium)
 		font.pixelSize: Theme.textCaption
 	}
 

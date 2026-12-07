@@ -67,7 +67,7 @@ Item {
 			visible: Recorder.recording
 			text: Format.clock(Recorder.seconds)
 			color: Theme.error
-			font.pixelSize: Config.vertical ? Theme.barFontSize - 5 : Theme.barFontSize // "10:00" fits a side bar's pill
+			font.pixelSize: Theme.size(Config.vertical ? Theme.barFontSize - 5 : Theme.barFontSize) // "10:00" fits a side bar's pill
 		}
 	}
 

@@ -70,7 +70,7 @@ Item {
 			width: parent.width
 			text: row.app || row.convert ? row.modelData.name : row.fileName
 			elide: Text.ElideRight
-			font.weight: Font.Medium
+			font.weight: Theme.weight(Font.Medium)
 		}
 
 		UiText {

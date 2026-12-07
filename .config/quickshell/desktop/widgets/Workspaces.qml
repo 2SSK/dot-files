@@ -66,11 +66,16 @@ Line {
 					id: label
 
 					anchors.centerIn: parent
+					// a side bar's chips are as wide as the bar: VIII shrinks to fit
+					width: root.vertical ? root.thick - 4 : implicitWidth
+					horizontalAlignment: Text.AlignHCenter
+					fontSizeMode: root.vertical ? Text.HorizontalFit : Text.FixedSize
+					minimumPixelSize: 8
 					text: root.numeral(chip.modelData)
 					color: chip.focused || chip.shown || chip.urgent ? Theme.bg : Theme.fg
 					font.family: Theme.fontBar
-					font.pixelSize: root.vertical ? Theme.barFontSize - 4 : Theme.barFontSize - 2
-					font.weight: Font.Bold
+					font.pixelSize: Theme.size(root.vertical ? Theme.barFontSize - 2 : Math.round(root.thick * 0.72)) // as tall as the kanji were
+					font.weight: Theme.weight(Font.Bold)
 
 					Behavior on color {
 						enabled: !Theme.switching
@@ -235,7 +240,7 @@ Line {
 			text: parent.label
 			color: Theme.primaryText
 			font.family: Theme.fontBar
-			font.pixelSize: Theme.barFontSize - 3
+			font.pixelSize: Theme.size(Theme.barFontSize - 3)
 			font.weight: Theme.barWeight
 		}
 	}

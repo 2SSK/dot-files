@@ -22,7 +22,7 @@ Rectangle {
 		text: root.text
 		color: root.accent ? Theme.primaryText : Theme.fg
 		font.pixelSize: Theme.textLabel
-		font.weight: Font.Medium
+		font.weight: Theme.weight(Font.Medium)
 	}
 
 	HoverHandler {

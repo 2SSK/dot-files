@@ -46,8 +46,8 @@ HangingPanel {
 				anchors.verticalCenter: parent.verticalCenter
 				text: "Authentication required"
 				font.family: Theme.fontHeading
-				font.pixelSize: Theme.px(17)
-				font.weight: Font.DemiBold
+				font.pixelSize: Theme.size(Theme.px(17))
+				font.weight: Theme.weight(Font.DemiBold)
 			}
 		}
 

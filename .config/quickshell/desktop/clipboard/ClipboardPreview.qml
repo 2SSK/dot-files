@@ -31,7 +31,7 @@ Rectangle {
 			color: Theme.fgMuted
 			font.family: Theme.fontHeading
 			font.pixelSize: Theme.textLabel
-			font.weight: Font.DemiBold
+			font.weight: Theme.weight(Font.DemiBold)
 		}
 	}
 

@@ -51,8 +51,8 @@ Column {
 		selectionColor: Qt.alpha(Theme.primary, 0.4)
 		font.family: Theme.fontHeading
 		font.hintingPreference: Theme.hinting
-		font.pixelSize: Theme.px(18)
-		font.weight: Font.DemiBold
+		font.pixelSize: Theme.size(Theme.px(18))
+		font.weight: Theme.weight(Font.DemiBold)
 		clip: true
 		onTextEdited: Notes.update(note.noteId, { title: text })
 		Component.onCompleted: if (!text) forceActiveFocus()
@@ -102,7 +102,7 @@ Column {
 						text: typeChip.modelData.label
 						color: typeChip.on ? Theme.primaryText : Theme.fg
 						font.pixelSize: Theme.textLabel
-						font.weight: Font.Medium
+						font.weight: Theme.weight(Font.Medium)
 					}
 				}
 
@@ -269,7 +269,7 @@ Column {
 					text: copied ? "Copied" : "Copy"
 					color: copyHover.hovered ? Theme.primaryText : Theme.fg
 					font.pixelSize: Theme.textLabel
-					font.weight: Font.Medium
+					font.weight: Theme.weight(Font.Medium)
 
 					Timer {
 						id: copiedTimer

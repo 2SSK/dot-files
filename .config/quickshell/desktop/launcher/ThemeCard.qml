@@ -63,7 +63,7 @@ Rectangle {
 		text: card.name
 		color: card.colours.fg ?? Theme.fg
 		font.family: Theme.fontHeading
-		font.weight: Font.DemiBold
+		font.weight: Theme.weight(Font.DemiBold)
 	}
 
 	Rectangle {

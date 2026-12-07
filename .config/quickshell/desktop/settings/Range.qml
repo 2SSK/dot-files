@@ -37,7 +37,7 @@ Row {
 		width: 56
 		horizontalAlignment: Text.AlignRight
 		text: root.format(root.value)
-		font.weight: Font.Medium
+		font.weight: Theme.weight(Font.Medium)
 		font.features: ({ tnum: 1 })
 	}
 }

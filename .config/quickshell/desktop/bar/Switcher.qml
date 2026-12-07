@@ -165,8 +165,8 @@ Scope {
 					elide: Text.ElideRight
 					maximumLineCount: 2
 					wrapMode: Text.Wrap
-					font.pixelSize: Theme.px(16)
-					font.weight: card.front ? Font.DemiBold : Font.Normal
+					font.pixelSize: Theme.size(Theme.px(16))
+					font.weight: Theme.weight(card.front ? Font.DemiBold : Font.Normal)
 				}
 
 				UiText {

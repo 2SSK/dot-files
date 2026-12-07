@@ -84,7 +84,7 @@ Column {
 					anchors.verticalCenter: parent.verticalCenter
 					text: card.info.label
 					color: Theme.fgMuted
-					font.weight: Font.Medium
+					font.weight: Theme.weight(Font.Medium)
 				}
 			}
 
@@ -93,7 +93,7 @@ Column {
 				anchors.rightMargin: 16
 				y: 14
 				text: card.info.value
-				font.pixelSize: Theme.px(15)
+				font.pixelSize: Theme.size(Theme.px(15))
 			}
 		}
 	}
@@ -213,7 +213,7 @@ Column {
 						anchors.verticalCenter: parent.verticalCenter
 						text: half.info.label
 						color: Theme.fgMuted
-						font.weight: Font.Medium
+						font.weight: Theme.weight(Font.Medium)
 					}
 				}
 

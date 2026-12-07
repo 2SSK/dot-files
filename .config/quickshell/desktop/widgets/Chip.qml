@@ -46,7 +46,7 @@ Rectangle {
 			anchors.verticalCenter: parent.verticalCenter
 			text: root.label
 			color: root.on ? Theme.primaryText : Theme.fg
-			font.weight: root.on ? Font.DemiBold : Font.Normal
+			font.weight: Theme.weight(root.on ? Font.DemiBold : Font.Normal)
 		}
 	}
 

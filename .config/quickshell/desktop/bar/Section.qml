@@ -195,7 +195,7 @@ Item {
 			color: root.pill ? Theme.bg : root.alertCrit ? Theme.error : Theme.warning
 			font.family: Theme.fontBar
 			font.weight: Theme.barWeight
-			font.pixelSize: root.vertical ? Theme.barFontSize - 3 : Theme.barFontSize
+			font.pixelSize: Theme.size(root.vertical ? Theme.barFontSize - 3 : Theme.barFontSize)
 		}
 	}
 }

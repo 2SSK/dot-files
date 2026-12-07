@@ -82,7 +82,7 @@ Item {
 			color: "white"
 			font.family: Theme.fontHeading
 			font.pixelSize: Theme.textLabel
-			font.weight: Font.DemiBold
+			font.weight: Theme.weight(Font.DemiBold)
 			opacity: hover.hovered || tile.picked && tile.searching ? 1 : 0
 			layer.enabled: true
 			layer.effect: MultiEffect {
@@ -172,7 +172,7 @@ Item {
 					text: "Live"
 					color: "white"
 					font.pixelSize: Theme.textCaption
-					font.weight: Font.DemiBold
+					font.weight: Theme.weight(Font.DemiBold)
 				}
 			}
 		}
