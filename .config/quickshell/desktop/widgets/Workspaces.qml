@@ -6,8 +6,8 @@ import qs
 import qs.services
 
 // This screen's workspaces. Static: those in use, as chips with their numbers in Roman numerals;
-// the one you're on a light chip with dark text, one showing on a screen without the focus a dimmer
-// light one, the others dark chips; an urgent one red. Island: only those in use, as short capsules
+// in the theme's colours: the one you're on in the accent, one showing on a screen without the
+// focus in a dimmer accent, the others on the theme's surface; an urgent one in its error colour. Island: only those in use, as short capsules
 // across the bar, the one showing a taller one; a capsule grows in as a workspace appears and
 // shrinks away as it goes. An urgent one is red.
 Line {
@@ -52,7 +52,7 @@ Line {
 				implicitWidth: root.vertical ? root.thick : Math.max(root.thick + 12, label.implicitWidth + 20)
 				implicitHeight: root.thick
 				radius: Theme.radiusSmall
-				color: urgent ? Theme.error : focused ? Theme.fg : shown ? Qt.alpha(Theme.fg, 0.55) : Qt.alpha(Theme.fg, hover.containsMouse ? 0.16 : 0.09)
+				color: urgent ? Theme.error : focused ? Theme.primary : shown ? Qt.alpha(Theme.primary, 0.55) : hover.containsMouse ? Theme.overlay : Theme.surface
 
 				Behavior on color {
 					enabled: !Theme.switching
@@ -72,7 +72,7 @@ Line {
 					fontSizeMode: root.vertical ? Text.HorizontalFit : Text.FixedSize
 					minimumPixelSize: 8
 					text: root.numeral(chip.modelData)
-					color: chip.focused || chip.shown || chip.urgent ? Theme.bg : Theme.fg
+					color: chip.focused || chip.shown || chip.urgent ? Theme.primaryText : Theme.fgMuted
 					font.family: Theme.fontBar
 					font.pixelSize: Theme.size(root.vertical ? Theme.barFontSize - 2 : Math.round(root.thick * 0.72)) // as tall as the kanji were
 					font.weight: Theme.weight(Font.Bold)
