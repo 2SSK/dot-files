@@ -20,12 +20,15 @@ FloatingWindow {
 		Panel.settingsPage = pages[(Math.max(0, at) + by + pages.length) % pages.length].key;
 	}
 
+	// off while the control center is open: its own are the whole shell's then, and two would clash
 	Shortcut {
+		enabled: !Panel.controlOpen
 		sequences: ["Ctrl+Tab", "Ctrl+PgDown"]
 		onActivated: root.turn(1)
 	}
 
 	Shortcut {
+		enabled: !Panel.controlOpen
 		// with Shift held, Tab often arrives as Backtab, Shift still down
 		sequences: ["Ctrl+Shift+Tab", "Ctrl+Shift+Backtab", "Ctrl+Backtab", "Ctrl+PgUp"]
 		onActivated: root.turn(-1)

@@ -48,16 +48,21 @@ HangingPanel {
 		Panel.controlPage = tabs[(Math.max(0, at) + by + tabs.length) % tabs.length].key;
 	}
 
-	// the window's own shortcuts, as Settings has: they come before anything inside takes the keys (with
-	// Shift held, Tab often arrives as Backtab, Shift still down)
+	// shortcuts, as Settings has: they come before anything inside takes the keys (with Shift held, Tab
+	// often arrives as Backtab, Shift still down). The whole shell's, while the panel is open: on
+	// Wayland it's a layer surface, which Qt never counts as the active window, so a window's own
+	// shortcut never fired there; Ctrl+Tab still reached onKeyPressed, but Qt keeps Ctrl+Shift+Tab
+	// from it, so going back did nothing
 	Shortcut {
 		enabled: Panel.controlOpen
+		context: Qt.ApplicationShortcut
 		sequences: ["Ctrl+Tab", "Ctrl+PgDown"]
 		onActivated: root.turn(1)
 	}
 
 	Shortcut {
 		enabled: Panel.controlOpen
+		context: Qt.ApplicationShortcut
 		sequences: ["Ctrl+Shift+Tab", "Ctrl+Shift+Backtab", "Ctrl+Backtab", "Ctrl+PgUp"]
 		onActivated: root.turn(-1)
 	}
