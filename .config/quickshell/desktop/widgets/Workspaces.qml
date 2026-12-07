@@ -5,7 +5,7 @@ import Quickshell
 import qs
 import qs.services
 
-// This screen's workspaces. Static: those in use, as chips with their numbers in kanji (一 二 … 十);
+// This screen's workspaces. Static: those in use, as chips with their numbers in Roman numerals;
 // the one you're on a light chip with dark text, one showing on a screen without the focus a dimmer
 // light one, the others dark chips; an urgent one red. Island: only those in use, as short capsules
 // across the bar, the one showing a taller one; a capsule grows in as a workspace appears and
@@ -24,12 +24,12 @@ Line {
 	vertical: Config.vertical
 	spacing: chips ? Theme.barInset : 8
 
-	// ---- static: the kanji chips
+	// ---- static: the Roman numeral chips
 	readonly property var numbers: here.map(ws => ws.num).sort((a, b) => a - b)
-	readonly property var kanji: ["〇", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"]
+	readonly property var romans: ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 
 	function numeral(n: int): string {
-		return kanji[n] ?? String(n);
+		return romans[n] || String(n);
 	}
 
 	Line {

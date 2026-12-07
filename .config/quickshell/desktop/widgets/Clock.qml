@@ -163,9 +163,10 @@ Item {
 			id: wide
 
 			textFormat: Text.StyledText
-			// "11:01 AM, Tuesday, Oct/13/2026"; an event coming up in place of the date
-			readonly property string tail: root.next ? `<font color="${Theme.primary}">${root.escaped(root.what)} in ${root.minutes} min</font>` : Qt.formatDateTime(clock.date, "dddd, MMM/dd/yyyy")
-			text: `${root.recording ? `<font color="${Theme.error}">●</font>&nbsp;` : ""}${Qt.formatDateTime(clock.date, "h:mm AP")}, ${tail}`
+			// "17:09  mon 07 dec": the time, then the date quieter and in lower case; an event coming up
+			// in the date's place
+			readonly property string tail: root.next ? `<font color="${Theme.primary}">${root.escaped(root.what)} in ${root.minutes} min</font>` : `<font color="${Theme.fgMuted}">${Qt.formatDateTime(clock.date, "ddd dd MMM").toLowerCase()}</font>`
+			text: `${root.recording ? `<font color="${Theme.error}">●</font>&nbsp;` : ""}${Qt.formatDateTime(clock.date, "HH:mm")}&nbsp;&nbsp;&nbsp;${tail}`
 		}
 	}
 
