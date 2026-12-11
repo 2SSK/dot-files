@@ -43,6 +43,7 @@ signals() { cat "$BATS_TEST_TMPDIR/signals"; }
 	[[ $(signals) == *"pkill -USR2 -x foot"* ]]
 	[[ $(signals) == *"pkill -USR2 -x cava"* ]]
 	[[ $(signals) == *"pkill -USR1 -x nvim"* ]]
+	[[ $(signals) == *"pkill -USR1 -x pgterm"* ]] # after pgterm.toml is rendered: it reads its colours again
 	# the whole config, so plugins are re-applied after the theme
 	[[ $(signals) == *"tmux source-file ${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf"* ]]
 	[[ $(signals) != *"xrdb"* ]] # no X display: st is left alone

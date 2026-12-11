@@ -52,6 +52,7 @@ Palette values are copied from each project's official ports, with attribution i
 | Qt 5 / Qt 6 | `QT_QPA_PLATFORMTHEME=qt5ct` (qt6ct answers to it too); `~/.config/qt{5,6}ct/qt{5,6}ct.conf` link to rendered configs: Fusion, the rendered `qt-colors.conf`, Tela icons, Inter | On app restart |
 | Quickshell (bar, panels, lock) | Reads the rendered `palette.json` | Live (`qs ipc call theme reload`) |
 | nvim, vim | Build their colorscheme `desktop` from `palette.json` | nvim live (SIGUSR1); vim within a second |
+| pgterm | `colors_file` in `~/.config/pgterm/config.toml` points at the rendered `pgterm.toml` (every colour role) | Live (SIGUSR1) |
 | yazi | `~/.config/yazi/` links to the rendered flavor | Next start |
 | herdr | `~/.config/herdr/config.toml` links to the rendered `herdr.toml` (the whole config: its colours and its tmux keys) | Live (`herdr server reload-config`) |
 | rmpc, pspg, opencode | Their rendered configs (`rmpc.ron`; `PSPG_CONF`; `OPENCODE_CONFIG_DIR`) | Next start |
@@ -78,7 +79,7 @@ reload command or `-`).
 | `~/.local/share/desktop/templates/` | One template per rendered target |
 | `~/.local/state/desktop/theme/current` | `family=` and `mode=` of the active theme |
 | `~/.local/state/desktop/theme/palette.json` | Active variant for apps that read JSON |
-| `~/.local/state/desktop/theme/` `kitty.conf`, `foot.ini`, `i3.conf`, `picom.conf`, `polybar.ini`, `rofi.rasi`, `dunst.conf`, `xsettingsd.conf`, `st.Xresources`, `cava`, `tmux.conf`, `git.conf`, `lazygit.yml`, `lazydocker/`, `pspg/`, `rmpc.ron`, `silicon.tmTheme` | Rendered configs |
+| `~/.local/state/desktop/theme/` `kitty.conf`, `foot.ini`, `i3.conf`, `picom.conf`, `polybar.ini`, `rofi.rasi`, `dunst.conf`, `xsettingsd.conf`, `st.Xresources`, `cava`, `tmux.conf`, `git.conf`, `lazygit.yml`, `lazydocker/`, `pspg/`, `pgterm.toml`, `rmpc.ron`, `silicon.tmTheme` | Rendered configs |
 
 ## Fonts
 

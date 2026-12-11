@@ -41,6 +41,7 @@ kitty.conf       -                  for s in "${XDG_RUNTIME_DIR:-/run/user/$UID}
 foot.ini         -                  pkill -$([[ $mode == dark ]] && echo USR1 || echo USR2) -x foot
 cava             -                  pkill -USR2 -x cava
 palette.json     -                  pkill -USR1 -x nvim
+pgterm.toml      -                  pkill -USR1 -x pgterm
 tmux.conf        -                  tmux info && tmux source-file "${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf"
 i3.conf          -                  if [[ -n ${SWAYSOCK:-} ]]; then swaymsg -q "$(grep -E '^(client\.|font )' "$state/i3.conf" | paste -sd';')"; else i3-msg -t get_version && i3-msg -q reload; fi
 picom.conf       -                  -
