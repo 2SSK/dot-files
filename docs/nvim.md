@@ -46,7 +46,7 @@ copied to the state dir.
 ## Look
 
 - Colours from the desktop palette; transparent background.
-- Statusline: file icon and path, `[+]` when unsaved; diagnostics, git branch and `line/lines` on
+- Statusline: file icon and path, `[+]` when unsaved; diagnostics and `line/lines` on
   the right. The mode shows in the command line, as in Vim.
 - Tabline (with 2+ tabs): icon and name per tab, the current one bold in the theme's colour.
 - Only the indent line of the scope under the cursor is drawn; folds show an arrow in the fold

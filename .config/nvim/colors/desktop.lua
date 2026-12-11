@@ -19,7 +19,6 @@ for group, spec in pairs({
 	StatusLineNC = { fg = ui.fg_muted },
 	StatusLineFile = { fg = ui.fg, bold = true },
 	StatusLineModified = { fg = ui.warning, bold = true },
-	StatusLineBranch = { fg = ui.secondary },
 	StatusLineSep = { fg = ui.border },
 	StatusLineError = { fg = ui.error },
 	StatusLineWarn = { fg = ui.warning },
