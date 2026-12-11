@@ -42,8 +42,7 @@ function M.setup()
 			end
 			for _, group in ipairs({
 				"Normal", "NormalNC", "NormalFloat", "FloatBorder", "SignColumn", "FoldColumn", "EndOfBuffer",
-				"LineNr", "LineNrAbove", "LineNrBelow", "CursorLineNr", "TabLine", "TabLineFill",
-				"StatusLine", "StatusLineNC",
+				"LineNr", "LineNrAbove", "LineNrBelow", "CursorLineNr", -- the tab and status bars stay solid
 				"Pmenu", "PmenuExtra", "PmenuKind", "PmenuSbar", -- completion menu (blink.cmp links here)
 			}) do
 				local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
@@ -55,7 +54,7 @@ function M.setup()
 	vim.api.nvim_create_autocmd("Signal", {
 		group = "desktop-theme",
 		pattern = "SIGUSR1",
-		nested = true, -- so :colorscheme fires ColorScheme (transparency above, lualine)
+		nested = true, -- so :colorscheme fires ColorScheme (transparency above)
 		callback = function()
 			M.apply()
 			vim.cmd.redraw({ bang = true })

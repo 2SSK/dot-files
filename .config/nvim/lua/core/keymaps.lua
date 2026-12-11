@@ -9,7 +9,6 @@ map("n", "<leader>wq", "<cmd>wq<CR>", { desc = "Save and Quit" })
 map("n", "<leader>q", "<cmd>q<CR>", { desc = "Quit" })
 map("n", "<leader>Q", "<cmd>qa<CR>", { desc = "Quit all" })
 
-map("n", "<leader>nh", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
 
 map("n", "<leader>sv", "<C-w>v", { desc = "Split vertically" })
 map("n", "<leader>sh", "<C-w>s", { desc = "Split horizontally" })

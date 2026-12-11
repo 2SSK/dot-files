@@ -9,6 +9,8 @@ git-lfs                     git-lfs
 make                        make
 gcc                         gcc
 tree-sitter-cli             @tree-sitter-cli
+# renders markdown for nvim's browser preview (Space m d); not set up for fedora yet
+cmark-gfm                   -
 stow                        stow
 jq                          jq
 unzip                       unzip

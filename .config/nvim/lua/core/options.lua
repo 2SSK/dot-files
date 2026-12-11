@@ -25,3 +25,9 @@ opt.clipboard:append("unnamedplus")
 opt.splitright = true
 opt.splitbelow = true
 
+
+-- No remote plugins in Python, Ruby, Perl or Node: skip their providers (Python's alone took
+-- ~150 ms at startup)
+for _, provider in ipairs({ "python3", "ruby", "perl", "node" }) do
+	vim.g["loaded_" .. provider .. "_provider"] = 0
+end

@@ -6,7 +6,7 @@ end
 vim.o.background = theme.background
 require("mini.base16").setup({
 	palette = theme.palette,
-	plugins = { default = true, ["akinsho/bufferline.nvim"] = false }, -- bufferline stays transparent
+	plugins = { default = true },
 })
 
 local ui = theme.ui
@@ -14,6 +14,22 @@ for group, spec in pairs({
 	FloatBorder = { fg = ui.border },
 	FloatTitle = { fg = ui.primary, bold = true },
 	WinSeparator = { fg = ui.border },
+	-- status and tab bars (core/ui.lua): no background, the theme's colours
+	StatusLine = { fg = ui.fg },
+	StatusLineNC = { fg = ui.fg_muted },
+	StatusLineFile = { fg = ui.fg, bold = true },
+	StatusLineModified = { fg = ui.warning, bold = true },
+	StatusLineBranch = { fg = ui.secondary },
+	StatusLineSep = { fg = ui.border },
+	StatusLineError = { fg = ui.error },
+	StatusLineWarn = { fg = ui.warning },
+	StatusLineInfo = { fg = ui.primary },
+	StatusLineHint = { fg = ui.success },
+	TabLine = { fg = ui.fg_muted },
+	TabLineSel = { fg = ui.warning, bold = true, italic = true },
+	TabLineSep = { fg = ui.border },
+	TabLineFill = {},
+	-- which-key
 	WhichKey = { fg = ui.primary },
 	WhichKeyGroup = { fg = ui.accent },
 	WhichKeyDesc = { fg = ui.fg },
