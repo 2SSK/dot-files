@@ -16,7 +16,8 @@ folds and sessions; plugins only where they add a lot. It needs Neovim 0.13+.
 | `lua/core/ui.lua` | Statusline, tabline and folds |
 | `lua/core/sessions.lua` | Per-directory sessions (`mksession`) |
 | `lua/core/preview.lua` | Markdown / HTML preview in the browser |
-| `lua/config/plugins.lua` | Every plugin (`vim.pack.add`) and its setup |
+| `lua/config/plugins/init.lua` | Every plugin (`vim.pack.add`), then each one's module |
+| `lua/config/plugins/*.lua` | One setup per plugin or concern: `mini`, `snacks`, `oil`, `completion`, `format`, `git`, … |
 | `lua/config/lsp.lua` | Language servers, diagnostics, LSP keys, Mason |
 | `lua/config/theme.lua`, `colors/desktop.lua` | Desktop theme: palette → mini.base16, transparency, live reload |
 | `plugin/floatterminal.lua` | Floating terminal |
@@ -30,12 +31,12 @@ file once a second.
 ### Plugins
 
 mini.nvim (text objects, pairs, surround, move, git diff signs, highlights, icons), snacks.nvim
-(pickers, notifications, input, dashboard, zen), oil.nvim, blink.cmp with friendly-snippets,
+(pickers, explorer sidebar, notifications, input, dashboard, zen), oil.nvim, blink.cmp with friendly-snippets,
 nvim-lspconfig, mason.nvim, lazydev.nvim, conform.nvim, nvim-treesitter (+ textobjects),
 diffview.nvim, which-key.nvim, render-markdown.nvim, vim-tmux-navigator, nvim-silicon.
 
 `vim.pack` loads everything at startup, so what the first screen doesn't need is set up right after
-it (`later()` in `plugins.lua`, like lazy.nvim's VeryLazy) or on its filetype; diffview and
+it (`later()` in `plugins/util.lua`, like lazy.nvim's VeryLazy) or on its filetype; diffview and
 render-markdown aren't even on the runtimepath until then. Startup is about 160 ms.
 
 `:lua vim.pack.update()` updates the plugins: review the changes, `:w` to apply (`:q` to cancel),
@@ -55,9 +56,11 @@ copied to the state dir.
 ## Features
 
 **Finding** (snacks picker, ivy layout at the bottom, 70% of the screen)
-- Files (hidden and ignored included, junk excluded), recent files, live grep with glob
+- Files (dotfiles included; gitignored files and junk left out), recent files, live grep with glob
   filters (`pattern -- -g *.lua`), word under cursor, buffers, TODOs, help, lines in the buffer.
-- oil (`-`) edits a directory like a buffer; floating with `Space -` or `Space e e`.
+- Explorer: a file tree in a sidebar on the right (`Space e e` toggles; `a` add, `d` delete, `r`
+  rename, `H` hidden, `I` gitignored); oil (`-`, floating with `Space -`) edits a directory like a
+  buffer.
 
 **Editing**
 - Completion menu (blink.cmp): LSP, paths, snippets (friendly-snippets), buffer words, with docs.
@@ -122,7 +125,7 @@ keys of the current buffer.
 | `fs` / `fc` | Grep / grep the word under the cursor |
 | `fb` / `ft` / `fh` | Buffers / TODOs / help |
 | `Space /` | Lines in this buffer |
-| `ee` / `en` | oil (floating) / nvim config files |
+| `ee` / `en` | File tree sidebar (toggle) / nvim config files |
 
 In a picker: type to filter, `Ctrl+j/k` or arrows to move, `Enter` open, `Ctrl+v` / `Ctrl+s`
 open in a vertical / horizontal split, `Tab` select several, `Esc` close.
