@@ -48,7 +48,7 @@ copied to the state dir.
 - Colours from the desktop palette; transparent background.
 - Statusline: file icon and path, `[+]` when unsaved; diagnostics and `line/lines` on
   the right. The mode shows in the command line, as in Vim.
-- Tabline (with 2+ tabs): icon and name per tab, the current one bold in the theme's colour.
+- Tabline (always shown): icon and name per tab, the current one bold in the theme's colour.
 - Only the indent line of the scope under the cursor is drawn; folds show an arrow in the fold
   column.
 - Notifications as pop-ups, prompts in floating windows, a start dashboard.

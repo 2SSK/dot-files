@@ -50,7 +50,7 @@ vim.o.laststatus = 2
 vim.o.statusline = "%!v:lua.MinimalStatusline()"
 
 -- Tabline: icon and file name per tab ([+] when unsaved), the current one bold in the theme's
--- colour with its icon coloured, the others muted, thin separators; shown with two or more tabs
+-- colour with its icon coloured, the others muted, thin separators; always shown
 function _G.MinimalTabline()
 	local parts = {}
 	local current = vim.fn.tabpagenr()
@@ -66,7 +66,7 @@ function _G.MinimalTabline()
 	end
 	return table.concat(parts, hl("TabLineSep", " \u{2502} ")) .. "%#TabLineFill#%T"
 end
-vim.o.showtabline = 1
+vim.o.showtabline = 2
 vim.o.tabline = "%!v:lua.MinimalTabline()"
 
 -- Folds: treesitter by default, the language server's where it offers them (LspAttach in
