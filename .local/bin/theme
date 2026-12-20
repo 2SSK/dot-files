@@ -12,12 +12,6 @@ source "$lib/state.sh"
 
 themes="$lib/../../share/desktop/themes"
 state="${XDG_STATE_HOME:-$HOME/.local/state}/desktop/theme"
-made="${XDG_STATE_HOME:-$HOME/.local/state}/desktop/themes" # families made here: matugen's
-
-matugen_theme() { # the matugen family, made from the wallpaper
-	command -v matugen >/dev/null || { echo "theme: matugen isn't installed (Arch: pacman -S matugen)" >&2 && exit 1; }
-	python3 "$lib/matugen_theme.py" "$(current_wallpaper)" "$made/matugen.toml"
-}
 
 usage() {
 	cat <<'EOF'
@@ -25,7 +19,6 @@ usage: theme set <family> [--mode dark|light]
        theme mode dark|light|toggle
        theme list [--json]
        theme current
-       theme wallpaper   (after a wallpaper change: matugen's theme follows it)
 EOF
 }
 
@@ -163,7 +156,6 @@ main() {
 		elif [[ -n ${3:-} ]]; then
 			usage >&2 && exit 2
 		fi
-		[[ $family != matugen ]] || matugen_theme
 		apply "$family" "$mode"
 		;;
 	mode)
@@ -177,16 +169,11 @@ main() {
 	list)
 		[[ ${2:-} != --json ]] || exec python3 "$lib/theme_render.py" palettes
 		local f name
-		for f in "$themes"/*.toml "$made"/*.toml; do
+		for f in "$themes"/*.toml; do
 			[[ -f $f ]] || continue
 			name="$(basename "$f" .toml)"
 			if [[ $name == "$family" ]]; then echo "* $name"; else echo "  $name"; fi
 		done
-		;;
-	wallpaper)
-		command -v matugen >/dev/null || exit 0
-		matugen_theme
-		[[ $family != matugen ]] || apply matugen "$mode"
 		;;
 	current) echo "$family $mode" ;;
 	-h | --help) usage ;;

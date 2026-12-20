@@ -35,11 +35,8 @@ FloatingWindow {
 	}
 
 	readonly property var pages: [
-		{ key: "bar", glyph: Icons.g("app-window"), title: "Bar", flip: Config.position === "top" },
 		{ key: "appearance", glyph: Icons.g("palette"), title: "Appearance" },
-		{ key: "sound", glyph: Icons.g("volume"), title: "Sound" },
-		{ key: "notifications", glyph: Icons.g("bell"), title: "Notifications" },
-		{ key: "levels", glyph: Icons.g("adjustments"), title: "Levels" },
+		{ key: "sound", glyph: Icons.g("volume"), title: "Sound & display" },
 		{ key: "power", glyph: Icons.g("power"), title: "Power" },
 		{ key: "timeshift", glyph: Icons.g("history"), title: "Timeshift" },
 		{ key: "keys", glyph: Icons.g("keyboard"), title: "Keys" },
@@ -79,8 +76,8 @@ FloatingWindow {
 			y: 22
 			text: "Settings"
 			font.family: Theme.fontHeading
-			font.pixelSize: Theme.size(Theme.px(20))
-			font.weight: Theme.weight(Font.DemiBold)
+			font.pixelSize: Theme.px(20)
+			font.weight: Font.DemiBold
 		}
 
 		Column {
@@ -123,7 +120,7 @@ FloatingWindow {
 							anchors.verticalCenter: parent.verticalCenter
 							text: entry.modelData.title
 							color: entry.on ? Theme.primaryText : Theme.fg
-							font.weight: Theme.weight(Font.Medium)
+							font.weight: Font.Medium
 						}
 					}
 
@@ -166,8 +163,8 @@ FloatingWindow {
 		UiText {
 			text: root.pages.find(p => p.key === root.page)?.title ?? ""
 			font.family: Theme.fontHeading
-			font.pixelSize: Theme.size(Theme.px(22))
-			font.weight: Theme.weight(Font.DemiBold)
+			font.pixelSize: Theme.px(22)
+			font.weight: Font.DemiBold
 		}
 
 		TextField {
@@ -208,7 +205,7 @@ FloatingWindow {
 				width: parent.width
 
 				Repeater {
-					model: ["bar", "appearance", "sound", "notifications", "levels", "power", "timeshift", "about"]
+					model: ["appearance", "sound", "power", "timeshift", "about"]
 
 					delegate: Loader {
 						required property string modelData
@@ -219,44 +216,56 @@ FloatingWindow {
 						active: used
 						visible: current && item !== null
 						width: parent.width
-						sourceComponent: ({ bar: bar, appearance: appearance, sound: sound, notifications: popups, levels: levels, power: power, timeshift: timeshift, about: about })[modelData] ?? null
+						sourceComponent: ({ appearance: appearance, sound: sound, power: power, timeshift: timeshift, about: about })[modelData] ?? null
 					}
 				}
 
-				Component {
-					id: bar
-
-					BarPage {}
-				}
-
+				// Appearance: the theme and fonts, then the bar, then the popups
 				Component {
 					id: appearance
 
-					AppearancePage {}
+					Column {
+						spacing: 24
+
+						AppearancePage {
+							width: parent.width
+						}
+
+						BarPage {
+							width: parent.width
+						}
+
+						PopupsPage {
+							width: parent.width
+						}
+					}
 				}
 
+				// Sound & display: the sound, then the night light, then the keys' steps
 				Component {
 					id: sound
 
-					SoundPage {}
+					Column {
+						spacing: 24
+
+						SoundPage {
+							width: parent.width
+						}
+
+						NightLightPage {
+							width: parent.width
+						}
+
+						LevelsPage {
+							width: parent.width
+						}
+					}
 				}
 
 				Component {
 					id: about
 
 					AboutPage {}
-				}
-
-				Component {
-					id: popups
-
-					PopupsPage {}
-				}
-
-				Component {
-					id: levels
-
-					LevelsPage {}
 				}
 
 				Component {

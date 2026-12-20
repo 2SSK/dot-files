@@ -90,7 +90,7 @@ signals() { cat "$BATS_TEST_TMPDIR/signals"; }
 	run "$THEME" list
 	[ "$status" -eq 0 ]
 	[[ $output == *"* catppuccin"* ]]
-	[[ $output == *"  gruvbox"* && $output == *"  rosepine"* && $output == *"  eink"* && $output == *"  tokyonight"* ]]
+	[[ $output == *"  gruvbox"* && $output == *"  rosepine"* && $output == *"  paper"* && $output == *"  tokyonight"* ]]
 }
 
 @test "list --json gives each family's name and its dark and light colours" {
@@ -103,7 +103,7 @@ cat = next(t for t in themes if t["family"] == "catppuccin")
 assert cat["name"] == "Catppuccin", cat
 assert cat["dark"]["bg"] == "#1e1e2e" and cat["dark"]["primary"] == "#89b4fa", cat
 assert cat["light"]["bg"].startswith("#"), cat
-assert {t["family"] for t in themes} >= {"gruvbox", "tokyonight", "eink"}
+assert {t["family"] for t in themes} == {"catppuccin", "gruvbox", "kanagawa", "paper", "rosepine", "tokyonight"}, themes
 ' "$output"
 }
 
@@ -248,7 +248,7 @@ assert "ctrl+h" not in str(k).replace("prefix+ctrl+h", ""), "Ctrl+h without the 
 	mkdir "$DESKTOP_SDDM_DIR"
 	run "$THEME" set kanagawa
 	grep -qx 'bg=#1f1f28' "$DESKTOP_SDDM_DIR/theme.conf"
-	run "$THEME" set nord
+	run "$THEME" set rosepine
 	! grep -qx 'bg=#1f1f28' "$DESKTOP_SDDM_DIR/theme.conf"
 }
 
@@ -290,7 +290,7 @@ boot_menu() { # the folder system.sh grub shares: its theme.txt and background a
 }
 
 @test "a boot menu that isn't ours, or isn't there, is left alone" {
-	run "$THEME" set nord
+	run "$THEME" set rosepine
 	[ "$status" -eq 0 ]
 	[ ! -e "$BATS_TEST_TMPDIR/no-grub" ]
 	boot_menu
@@ -304,7 +304,7 @@ boot_menu() { # the folder system.sh grub shares: its theme.txt and background a
 fonts_collection() { # <name>: the desktop's chosen font collection, as the shell saves it
 	export XDG_CONFIG_HOME="$BATS_TEST_TMPDIR/config"
 	mkdir -p "$XDG_CONFIG_HOME/desktop"
-	printf '{"bar": {"style": "island"}, "fonts": {"collection": "%s", "scale": 1.15}}\n' "$1" >"$XDG_CONFIG_HOME/desktop/shell.json"
+	printf '{"bar": {"frame": true}, "fonts": {"collection": "%s", "scale": 1.15}}\n' "$1" >"$XDG_CONFIG_HOME/desktop/shell.json"
 }
 
 @test "fonts: the chosen collection reaches every app's rendered config" {
@@ -328,7 +328,7 @@ c = json.load(open(s + "/vscodium/colors.json"))
 assert c["editor.fontFamily"].startswith("GeistMono Nerd Font") and c["terminal.integrated.fontFamily"] == "GeistMono Nerd Font", c
 p = json.load(open(s + "/palette.json"))["fonts"]
 assert {k: p[k] for k in ("collection", "ui", "display", "mono")} == {"collection": "geist", "ui": "Geist", "display": "Geist", "mono": "GeistMono Nerd Font"}, p
-assert p["all"]["terminess"]["display"] == "Terminess Nerd Font" and set(p["all"]) == {"inter", "geist", "blex", "terminess"}, p["all"]
+assert p["all"]["inter"]["display"] == "Inter Display" and set(p["all"]) == {"inter", "geist", "iosevka"}, p["all"]
 ' "$STATE"
 	# fontconfig: what browsers and anything asking for sans-serif or monospace get, linked into place
 	[ "$(readlink "$XDG_CONFIG_HOME/fontconfig/fonts.conf")" = "$STATE/fontconfig.conf" ]
@@ -357,8 +357,8 @@ assert "JetBrainsMono Nerd Font" in alias["monospace"], "icons fall back to the 
 	fonts_collection inter
 	"$THEME" set catppuccin --mode dark
 	grep -qx 'font_family JetBrainsMono Nerd Font' "$STATE/kitty.conf"
-	fonts_collection terminess
+	fonts_collection geist
 	"$THEME" set catppuccin --mode dark
-	grep -qx 'font_family Terminess Nerd Font' "$STATE/kitty.conf"
-	grep -qx 'gtk-font-name=Terminess Nerd Font 11' "$STATE/gtk-settings.ini"
+	grep -qx 'font_family GeistMono Nerd Font' "$STATE/kitty.conf"
+	grep -qx 'gtk-font-name=Geist 11' "$STATE/gtk-settings.ini"
 }

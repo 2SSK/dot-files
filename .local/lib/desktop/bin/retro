@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # A retro look for kitty: its own CRT and TFT shaders (curve, scanlines, an LCD's pixel grid, a faint
-# tint in the theme's accent), tuned in the theme's kitty-retro.pipeline (templates/kitty-retro.pipeline).
+# tint in the theme's accent), tuned in the theme's kitty-retro.pipeline (templates/kitty-retro.pipeline),
+# in the terminal's own font and size.
 #   desktop retro on | off | toggle | status
-# On writes ~/.local/state/desktop/kitty-retro.conf, which kitty.conf includes: the shaders, and an
-# opaque background (the CRT shader needs one). Off removes it. Open kittys reload their config
+# On writes ~/.local/state/desktop/kitty-retro.conf, which kitty.conf includes: the shaders, an opaque
+# background (the CRT shader needs one). Off removes it. Open kittys reload their config
 # (SIGUSR1); new ones start as set.
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR/../../../.. source=.local/lib/desktop/state.sh

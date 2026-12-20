@@ -6,25 +6,24 @@ import qs
 import qs.services
 import qs.widgets
 
-// The control center (a HangingPanel): a row of page tabs at the top (a highlight slides to the one
-// open) with the page's buttons, Settings and Power beside it, then the page; the bar's widgets open
-// their page (Panel.controlPage); Settings and Power only on the home page. To-do and Notes have keys
-// of their own and no tab: open, they show a way back instead.
+// The control center (a HangingPanel): one page, Home, headed by the date and the battery (a click opens
+// the calendar) with the bell, Settings and Power beside it. Its tiles open the other pages (Wi-Fi,
+// Bluetooth, To-do, Notes; the bell the notifications), which slide in over it with a way back; the
+// bar's widgets and keys open them too (Panel.controlPage). Ctrl+Tab steps through the main ones.
 HangingPanel {
 	id: root
 
 	readonly property var pages: [
-		{ key: "home", glyph: Icons.g("home"), component: home },
-		{ key: "calendar", glyph: Icons.g("calendar"), component: calendar },
-		{ key: "system", glyph: Icons.g("activity"), component: system },
-		{ key: "notifications", glyph: Icons.g("bell"), component: notifications },
-		{ key: "wifi", glyph: Icons.g("wifi"), component: wifi },
-		{ key: "bluetooth", glyph: Icons.g("bluetooth"), component: bluetooth },
-		{ key: "todo", glyph: Icons.g("checklist"), component: todo, tab: false },
-		{ key: "notes", glyph: Icons.g("notes"), component: notes, tab: false }
+		{ key: "home", component: home },
+		{ key: "calendar", component: calendar },
+		{ key: "notifications", component: notifications },
+		{ key: "wifi", component: wifi },
+		{ key: "bluetooth", component: bluetooth },
+		{ key: "todo", component: todo, step: false },
+		{ key: "notes", component: notes, step: false }
 	]
-	readonly property var tabs: pages.filter(p => p.tab !== false)
-	readonly property int tabIndex: tabs.findIndex(p => p.key === pageKey)
+	// the pages Ctrl+Tab steps through, in turn
+	readonly property var tabs: pages.filter(p => p.step !== false)
 
 	readonly property string pageKey: pages.some(p => p.key === Panel.controlPage) ? Panel.controlPage : pages[0].key
 	property Loader page: null // the page showing: its title and buttons go in the header
@@ -33,8 +32,11 @@ HangingPanel {
 	open: Panel.controlOpen
 	panelWidth: Panel.sizes.control.width
 	// as tall as the page showing (a player coming, a device list opening), up to the panel's size, so
-	// there's no empty foot; a page that fills it (Notes, System) takes it all. 76: the header and margins
-	panelHeight: page?.item?.fill ? Panel.sizes.control.height : Math.min(Panel.sizes.control.height, Math.max(320, 76 + Math.ceil(page?.item?.implicitHeight ?? 0)))
+	// there's no empty foot; a page that fills it (Notes) takes it all, one that fills to Home
+	// (Notifications) is as tall as Home. 76: the header and margins
+	readonly property real homeHeight: Math.min(Panel.sizes.control.height, Math.max(320, 76 + Math.ceil(homePage?.implicitHeight ?? 0)))
+	property Item homePage: null
+	panelHeight: page?.item?.fill === "home" && homePage ? homeHeight : page?.item?.fill === true ? Panel.sizes.control.height : Math.min(Panel.sizes.control.height, Math.max(320, 76 + Math.ceil(page?.item?.implicitHeight ?? 0)))
 
 	Behavior on panelHeight {
 		NumberAnimation {
@@ -81,8 +83,9 @@ HangingPanel {
 			event.accepted = true;
 			return;
 		}
-		if ((event.modifiers & Qt.AltModifier) && event.key >= Qt.Key_1 && event.key < Qt.Key_1 + tabs.length) {
-			Panel.controlPage = tabs[event.key - Qt.Key_1].key;
+		// Backspace or Alt+Left: back to Home
+		if (Panel.controlPage !== "home" && (event.key === Qt.Key_Backspace && !(event.modifiers & Qt.ControlModifier) || (event.modifiers & Qt.AltModifier) && event.key === Qt.Key_Left)) {
+			Panel.controlPage = "home";
 			event.accepted = true;
 			return;
 		}
@@ -119,91 +122,32 @@ HangingPanel {
 		width: parent.width - 28
 		height: 34
 
-		// the tabs, a highlight sliding under the one open
-		Rectangle {
-			id: strip
+		// Home: the date and the battery, a click opening the calendar
+		UiText {
+			visible: root.pageKey === "home"
+			anchors.verticalCenter: parent.verticalCenter
+			width: parent.width - actions.width - 12
+			text: root.page?.item?.summary ?? ""
+			elide: Text.ElideRight
+			color: dateHover.hovered ? Theme.fg : Theme.fgMuted
+			font.pixelSize: Theme.textLabel
+			font.weight: Font.Medium
+			font.features: ({ tnum: 1 })
 
-			readonly property real cell: 42
+			HoverHandler {
+				id: dateHover
 
-			visible: root.tabIndex >= 0
-			width: root.tabs.length * cell + 6
-			height: parent.height
-			radius: Theme.radiusCard
-			color: Qt.alpha(Theme.surface, 0.62)
-
-			Rectangle {
-				x: 3 + Math.max(0, root.tabIndex) * strip.cell
-				y: 3
-				width: strip.cell
-				height: parent.height - 6
-				radius: Theme.radiusCard - 3
-				color: Theme.bg
-
-				Behavior on x {
-					NumberAnimation {
-						duration: Theme.normal
-						easing.type: Theme.curve
-					}
-				}
+				cursorShape: Qt.PointingHandCursor
 			}
 
-			Row {
-				x: 3
-				y: 3
-
-				Repeater {
-					model: root.tabs
-
-					delegate: Item {
-						id: tab
-
-						required property var modelData
-						readonly property bool on: root.pageKey === modelData.key
-
-						width: strip.cell
-						height: strip.height - 6
-
-						Glyph {
-							anchors.centerIn: parent
-							glyph: tab.modelData.glyph
-							font.pixelSize: 20
-							color: tab.on || tabHover.hovered ? Theme.fg : Theme.fgMuted
-
-							Behavior on color {
-								enabled: !Theme.switching
-								ColorAnimation {
-									duration: Theme.quick
-								}
-							}
-						}
-
-						Rectangle {
-							visible: tab.modelData.key === "notifications" && Notifications.unread > 0 && !tab.on
-							x: parent.width - 11
-							y: 4
-							width: 6
-							height: 6
-							radius: 3
-							color: Theme.primary
-						}
-
-						HoverHandler {
-							id: tabHover
-						}
-
-						MouseArea {
-							anchors.fill: parent
-							cursorShape: Qt.PointingHandCursor
-							onClicked: Panel.controlPage = tab.modelData.key
-						}
-					}
-				}
+			TapHandler {
+				onTapped: Panel.controlPage = "calendar"
 			}
 		}
 
-		// a page without a tab (To-do, Notes): the way back, and its name
+		// another page: the way back, and its name
 		Row {
-			visible: root.tabIndex < 0
+			visible: root.pageKey !== "home"
 			anchors.verticalCenter: parent.verticalCenter
 			spacing: 10
 
@@ -220,12 +164,14 @@ HangingPanel {
 				anchors.verticalCenter: parent.verticalCenter
 				text: root.page?.item?.title ?? ""
 				font.family: Theme.fontHeading
-				font.pixelSize: Theme.size(Theme.px(16))
-				font.weight: Theme.weight(Font.DemiBold)
+				font.pixelSize: Theme.px(16)
+				font.weight: Font.DemiBold
 			}
 		}
 
 		Row {
+			id: actions
+
 			anchors.right: parent.right
 			anchors.verticalCenter: parent.verticalCenter
 			spacing: 4
@@ -280,6 +226,7 @@ HangingPanel {
 				onCurrentChanged: if (current) {
 					used = true;
 					root.page = this;
+					slideIn.restart();
 				}
 				Component.onCompleted: if (current) root.page = this
 				width: view.width
@@ -287,6 +234,26 @@ HangingPanel {
 				active: used
 				visible: current
 				sourceComponent: modelData.component
+				onLoaded: if (modelData.key === "home") root.homePage = item
+
+				// in from the right (back to Home from the left), settling as it fades in
+				NumberAnimation on x {
+					id: slideIn
+
+					running: false
+					from: modelData.key === "home" ? -24 : 32
+					to: 0
+					duration: Theme.normal
+					easing.type: Theme.curve
+				}
+
+				NumberAnimation on opacity {
+					running: slideIn.running
+					from: 0
+					to: 1
+					duration: Theme.normal
+					easing.type: Theme.curve
+				}
 			}
 		}
 	}
@@ -301,12 +268,6 @@ HangingPanel {
 		id: calendar
 
 		CalendarPage {}
-	}
-
-	Component {
-		id: system
-
-		SystemPage {}
 	}
 
 	Component {

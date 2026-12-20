@@ -21,7 +21,7 @@ start)
 	cp -rL ~/.local/state/desktop/theme "$T/state/desktop/theme"
 	ln -s "$(readlink -f ~/.local/state/desktop/wallpaper)" "$T/state/desktop/wallpaper"
 	date +%s >"$T/state/desktop/wallpaper-changed"
-	jq '.bar.right = ["clipboard","notes","todo","wifi","bluetooth","notifications","controls","recorder","battery","power"] | .bar.style = "island"' \
+	jq '.bar.right = ["clipboard","notes","todo","wifi","bluetooth","notifications","controls","recorder","battery","power"] ' \
 		~/.config/desktop/shell.json >"$T/xdg/desktop/shell.json"
 	# its own D-Bus session: it mustn't take the notifications, the tray or the polkit agent from the
 	# live shell (it did, once, when the live one restarted while this ran)

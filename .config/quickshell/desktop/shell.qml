@@ -34,6 +34,13 @@ ShellRoot {
 		Bar {}
 	}
 
+	// the frame round each screen, carrying on from its bar (Wayland only: i3's bar draws its corners)
+	Variants {
+		model: Config.frame ? Quickshell.screens : []
+
+		Frame {}
+	}
+
 	// The panels: on sway built in the background at startup and then shown and hidden, so opening is
 	// instant; on i3 made for each opening (a window shown again would go through i3's rules again)
 	LazyLoader {

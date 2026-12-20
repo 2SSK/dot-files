@@ -7,8 +7,7 @@ Text {
 	color: Theme.fg
 	font.family: Theme.fontSans
 	font.hintingPreference: Theme.hinting
-	// a bitmap font (Terminess) drawn on the pixel grid, unblended
-	renderType: Theme.pixelFont ? Text.NativeRendering : Text.QtRendering
+	renderType: Text.QtRendering
 	font.pixelSize: Theme.textBody
 	font.weight: Theme.textWeight
 }

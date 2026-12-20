@@ -17,8 +17,8 @@ Column {
 		title: "Power menu"
 
 		SettingRow {
-			label: "Confirm"
-			hint: "Log Out, Reboot and Shut Down need a second press."
+			label: "Count down"
+			hint: "Log Out, Reboot and Shut Down wait 3 s on their tile first: press again for now, Escape to call it off."
 			Toggle {
 				checked: Config.power.confirm
 				onToggled: checked => Config.set("power", "confirm", checked)

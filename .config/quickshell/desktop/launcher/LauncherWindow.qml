@@ -20,7 +20,7 @@ HangingPanel {
 		{ key: "themes", label: "Themes", glyph: "palette", hint: "Enter applies" }
 	]
 	readonly property string mode: Panel.launcherMode
-	readonly property int columns: mode === "emoji" ? 10 : mode === "themes" ? 3 : 1
+	readonly property int columns: mode === "emoji" ? 10 : 1
 	readonly property var results: {
 		const q = search.text;
 		if (mode === "apps") {
@@ -70,8 +70,9 @@ HangingPanel {
 
 	name: "launcher"
 	open: Panel.launcherOpen
-	panelWidth: Panel.sizes.launcher.width
-	panelHeight: Panel.sizes.launcher.height
+	// themes: wider, and only as tall as their rows (six themes left the panel half empty)
+	panelWidth: mode === "themes" ? 760 : Panel.sizes.launcher.width
+	panelHeight: mode === "themes" ? Math.min(Panel.sizes.launcher.height, area.y + Math.max(1, results.length) * 52 + footer.implicitHeight + 26) : Panel.sizes.launcher.height
 	onDismissed: Panel.launcherOpen = false
 	onResultsChanged: current = Math.min(current, Math.max(0, results.length - 1))
 	onModeChanged: {
@@ -215,7 +216,7 @@ HangingPanel {
 			model: visible ? root.results : []
 			currentIndex: root.current
 			cellWidth: Math.floor(width / root.columns)
-			cellHeight: root.mode === "emoji" ? cellWidth : Math.round(cellWidth * 0.66)
+			cellHeight: root.mode === "emoji" ? cellWidth : 52 // themes: a slim row each
 			boundsBehavior: Flickable.StopAtBounds
 			highlightFollowsCurrentItem: true
 			highlightMoveDuration: 0
@@ -258,7 +259,7 @@ HangingPanel {
 					anchors.centerIn: parent
 					text: cell.emoji ? cell.modelData.char : ""
 					font.family: "Noto Color Emoji"
-					font.pixelSize: Theme.size(28)
+					font.pixelSize: 28
 					scale: cellHover.hovered ? 1.2 : 1
 
 					Behavior on scale {
@@ -272,7 +273,7 @@ HangingPanel {
 				ThemeCard {
 					visible: !cell.emoji
 					anchors.fill: parent
-					anchors.margins: 6
+					anchors.margins: 4
 					colours: cell.colours
 					name: cell.emoji ? "" : cell.modelData.name
 					applied: cell.applied

@@ -6,7 +6,8 @@ import qs
 import qs.services
 import qs.widgets
 
-// Settings → Appearance: the theme (family and dark or light, through the theme command) and the night light.
+// Settings → Appearance: the theme (family and dark or light, through the theme command) and the fonts;
+// the window shows the bar's and the popups' settings after them.
 Column {
 	id: page
 
@@ -16,7 +17,7 @@ Column {
 	property string mode: ""
 	property var families: []
 	property string applied: "" // "family mode" the last switch made (or being made)
-	readonly property var fontNames: ({ inter: "Inter and JetBrains Mono", geist: "Geist and Geist Mono", blex: "IBM Plex Sans and Blex Mono", terminess: "Terminess Nerd Font, a Terminus for everything" })
+	readonly property var fontNames: ({ inter: "Inter and JetBrains Mono", geist: "Geist and Geist Mono", iosevka: "Iosevka Aile and Iosevka" })
 	property string fontError: "" // what desktop font set said, when it refused
 	property string fontPending: "" // picked, while the theme renders it for the apps
 
@@ -171,11 +172,14 @@ Column {
 
 					UiText {
 						x: 14
+						// clear of the tick, the name cut short rather than under it
+						width: parent.width - 28 - (swatch.on ? 26 : 0)
+						elide: Text.ElideRight
 						anchors.bottom: parent.bottom
 						anchors.bottomMargin: 10
 						text: swatch.modelData.name ?? swatch.modelData.family
 						color: swatch.ui.fg ?? Theme.fg
-						font.weight: Theme.weight(Font.DemiBold)
+						font.weight: Font.DemiBold
 						font.pixelSize: Theme.textLabel
 					}
 
@@ -213,62 +217,6 @@ Column {
 	}
 
 	Section {
-		title: "Night light"
-
-		SettingRow {
-			label: "On now"
-			hint: NightLight.available ? "A warmer screen; also in the control center." : "Needs gammastep (packages/base.txt)."
-			Toggle {
-				checked: NightLight.active
-				onToggled: NightLight.toggle()
-			}
-		}
-
-		SettingRow {
-			label: "Warmth"
-			hint: "Lower is warmer."
-			Range {
-				from: 3000
-				to: 6000
-				step: 100
-				value: Config.nightLight.temperature
-				format: v => Math.round(v) + " K"
-				onMoved: value => Config.set("nightLight", "temperature", Math.round(value / 100) * 100)
-			}
-		}
-
-		SettingRow {
-			label: "On a schedule"
-			hint: `By itself from ${Config.nightLight.from} to ${Config.nightLight.to}.`
-			Toggle {
-				checked: Config.nightLight.schedule
-				onToggled: checked => Config.set("nightLight", "schedule", checked)
-			}
-		}
-
-		SettingRow {
-			visible: Config.nightLight.schedule
-			label: "From, to"
-			hint: "24-hour times, and Enter."
-			Row {
-				spacing: 8
-
-				TextField {
-					width: 80
-					text: Config.nightLight.from
-					onAccepted: value => { if (/^\d{1,2}:\d{2}$/.test(value.trim())) Config.set("nightLight", "from", value.trim().padStart(5, "0")); }
-				}
-
-				TextField {
-					width: 80
-					text: Config.nightLight.to
-					onAccepted: value => { if (/^\d{1,2}:\d{2}$/.test(value.trim())) Config.set("nightLight", "to", value.trim().padStart(5, "0")); }
-				}
-			}
-		}
-	}
-
-	Section {
 		title: "Fonts"
 
 		// one collection for the whole desktop: the shell, apps, terminals, browsers (desktop font set)
@@ -276,7 +224,7 @@ Column {
 			label: "Collection"
 			hint: page.fontError || (page.fontNames[Theme.fonts.collection || "inter"] ?? "") + ", everywhere: apps, terminals, browsers and the shell."
 			Choice {
-				options: [{ value: "inter", label: "Inter" }, { value: "geist", label: "Geist" }, { value: "blex", label: "Blex" }, { value: "terminess", label: "Terminess" }]
+				options: [{ value: "inter", label: "JetBrains" }, { value: "geist", label: "Geist" }, { value: "iosevka", label: "Iosevka" }]
 				value: page.fontPending || Theme.fonts.collection || "inter"
 				onPicked: value => page.chooseFonts(value)
 			}

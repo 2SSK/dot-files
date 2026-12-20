@@ -13,7 +13,7 @@ Singleton {
 	property bool peek: false // the hidden bar showing while the pointer is at the edge
 	property bool osdShown: false
 	property bool settingsOpen: false
-	property string settingsPage: "bar"
+	property string settingsPage: "appearance"
 	property bool controlOpen: false
 	property string controlPage: "home"
 	property bool clipboardOpen: false
@@ -33,7 +33,7 @@ Singleton {
 	readonly property var sizes: ({
 			control: Qt.size(760, 720), // the home page whole, two players and all, at 115% text
 			clipboard: Qt.size(920, 580),
-			wallpaper: Qt.size(720, 540),
+			wallpaper: Qt.size(860, 600),
 			launcher: Qt.size(640, 560),
 			capture: Qt.size(520, 414),
 			power: Qt.size(680, 142),
@@ -43,10 +43,6 @@ Singleton {
 	readonly property string hanging: authOpen ? "auth" : panels.find(p => root[p + "Open"]) ?? ""
 	readonly property int hangingWidth: sizes[hanging]?.width ?? 0
 	property string hangingScreen: "" // the screen a panel hangs on (pinned as it opens: HangingPanel)
-	// a panel out of the island, even while it folds away after closing: the island keeps its width
-	// until it's in (HangingPanel), then shrinks
-	property real heldWidth: 0
-	property string heldScreen: ""
 
 	function opened(name: string): void {
 		if (name === "auth" ? authOpen : root[name + "Open"])
@@ -101,10 +97,11 @@ Singleton {
 	property real osdValue: 0
 	property bool osdMuted: false
 	property int selected: 0
-	property int armed: -1 // the action waiting for its confirming press
+	property int armed: -1 // the action counting down to run (power.confirm), or -1
 
 	// Lock keeps the laptop running (closing the lid only locks too); nothing hibernates. Actions
-	// that end the session ask for a second press while power.confirm is on.
+	// that end the session count down 3 s while power.confirm is on: a second press runs one at once,
+	// moving to another tile or closing the menu (Escape) calls it off.
 	readonly property var actions: [
 		{ id: "lock", glyph: "lock", label: "Lock", confirm: false },
 		{ id: "logout", glyph: "logout", label: "Log Out", confirm: true },
@@ -153,6 +150,7 @@ Singleton {
 			armTimer.restart();
 			return;
 		}
+		armed = -1;
 		closePower();
 		pending = actions[index].id;
 		run.restart(); // once the menu has folded away, so the lock screen's blur doesn't catch it
@@ -186,10 +184,11 @@ Singleton {
 		onTriggered: root.osdShown = false
 	}
 
+	// the countdown: when it ends, the armed action runs (unless it was called off meanwhile)
 	Timer {
 		id: armTimer
 
 		interval: 3000
-		onTriggered: root.armed = -1
+		onTriggered: if (root.armed >= 0 && root.powerOpen) root.activate(root.armed)
 	}
 }

@@ -11,6 +11,9 @@ aylurs-gtk-shell-git
 libastal-niri-git
 xwayland-satellite
 matugen-bin
+matugen
+woomer
+ttf-fixedsys-excelsior-linux
 wallust
 tofi
 dmenu

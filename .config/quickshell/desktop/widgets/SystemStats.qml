@@ -4,43 +4,89 @@ import QtQuick
 import qs
 import qs.services
 
-// CPU, memory and temperature, only while one runs hot (Stats.cpuHot and the rest): in warning
-// colours, red for the heat. On the island the hottest takes the end capsule's place instead
-// (BarContent), so this shows nothing there. A click opens the system page.
+// CPU and memory as chips, an icon and the number, their colour saying how busy: the bar's chip when
+// it's normal, the theme's warning colour from medium (CPU 50%, memory 70%), its error colour from
+// alert (80%, 85%), with dark text on them; with the bar's chips off (bar.capsules), no chip, the level
+// in the number's colour instead. The heat
+// joins them, red, only while it runs hot.
 Line {
 	id: root
 
-	readonly property bool present: !Config.island && Stats.hot !== ""
-	readonly property bool chip: Config.bar.capsules
-	// the capsule's colour (Section); the text turns dark on it
-	readonly property color capsule: Stats.tempHot ? Theme.error : Theme.warning
+	// each level draws its own chip (Section draws none round them)
+	readonly property bool ownCapsule: true
+	readonly property real thick: Config.bar.size - 2 * Theme.barInset
+	readonly property bool chips: Config.bar.capsules
 
-	visible: present
 	vertical: Config.vertical
-	spacing: Config.vertical ? 6 : 12
+	spacing: Theme.barInset
 
-	TapHandler {
-		onTapped: Panel.toggleControl("system")
+	// "normal", "medium" or "alert" for a 0-1 value and its two thresholds
+	function level(value: real, medium: real, alert: real): string {
+		return value >= alert ? "alert" : value >= medium ? "medium" : "normal";
 	}
 
-	HoverHandler {
-		cursorShape: Qt.PointingHandCursor
+	TextMetrics {
+		id: widest
+
+		font.family: Theme.fontBar
+		font.weight: Theme.barWeight
+		font.pixelSize: Theme.barFontSize
+		text: "100%"
 	}
 
 	Repeater {
 		model: [
-			{ on: Stats.cpuHot, glyph: "gauge", value: Math.round(Stats.cpu * 100) + "%", crit: false },
-			{ on: Stats.memHot, glyph: "cpu", value: Math.round(Stats.mem * 100) + "%", crit: false },
-			{ on: Stats.tempHot, glyph: "flame", value: Math.round(Stats.temp) + (Config.vertical ? "°" : "°C"), crit: true }
-		].filter(s => s.on)
+			{ glyph: "cpu", accent: Theme.primary, value: Math.round(Stats.cpu * 100) + "%", level: root.level(Stats.cpu, 0.5, 0.8) },
+			{ glyph: "device-sd-card", accent: Theme.secondary, value: Math.round(Stats.mem * 100) + "%", level: root.level(Stats.mem, 0.7, 0.85) },
+			...(Stats.tempHot ? [{ glyph: "flame", accent: Theme.error, value: Math.round(Stats.temp) + "°C", level: "alert" }] : [])
+		]
 
-		delegate: Readout {
+		delegate: Rectangle {
+			id: chip
+
 			required property var modelData
 
-			glyph: Icons.g(modelData.glyph)
-			value: modelData.value
-			widest: "88%"
-			tint: root.chip ? Theme.bg : modelData.crit ? Theme.error : Theme.warning
+			implicitWidth: Config.vertical ? root.thick : widest.width + Theme.barIconSize + 34
+			implicitHeight: Config.vertical ? reading.implicitHeight + 16 : root.thick
+			radius: Theme.radiusSmall
+			color: !root.chips ? "transparent" : modelData.level === "alert" ? Theme.error : modelData.level === "medium" ? Theme.warning : Theme.chip
+
+			Behavior on color {
+				enabled: !Theme.switching
+				ColorAnimation {
+					duration: Theme.slow
+					easing.type: Theme.curve
+				}
+			}
+
+			Grid {
+				id: reading
+
+				// on a chip: dark on the level's colour; without: the level's colour itself
+				readonly property color level: chip.modelData.level === "alert" ? Theme.error : Theme.warning
+				readonly property color tint: chip.modelData.level === "normal" ? Theme.fg : root.chips ? Theme.bg : level
+
+				anchors.centerIn: parent
+				columns: Config.vertical ? 1 : 2
+				spacing: 6
+				horizontalItemAlignment: Grid.AlignHCenter
+				verticalItemAlignment: Grid.AlignVCenter
+
+				// the icon in the theme's accent for it (CPU the main colour, memory the second)
+				Glyph {
+					glyph: Icons.g(chip.modelData.glyph)
+					color: chip.modelData.level === "normal" ? chip.modelData.accent : reading.tint
+					font.pixelSize: Theme.barIconSize - 2
+				}
+
+				Label {
+					text: chip.modelData.value
+					color: reading.tint
+					font.family: Theme.fontBar
+					font.weight: Theme.barWeight
+					font.pixelSize: Config.vertical ? Theme.barFontSize - 3 : Theme.barFontSize
+				}
+			}
 		}
 	}
 }

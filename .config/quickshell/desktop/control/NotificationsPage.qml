@@ -18,7 +18,7 @@ Column {
 		{ glyph: Icons.g("trash"), on: false, act: () => Notifications.clear(), show: Notifications.history.length > 0 }
 	]
 	property string filter: "all"
-	readonly property bool fill: true // the whole height of the control center, the empty card to its foot
+	readonly property string fill: "home" // as tall as Home, the control center's own height, the card to its foot
 
 	// days since midnight today when it arrived: 0 today, 1 yesterday, ...
 	function age(notification: var): int {
@@ -72,7 +72,7 @@ Column {
 					anchors.verticalCenter: parent.verticalCenter
 					text: "Clear all"
 					color: clearHover.hovered && Notifications.history.length > 0 ? Theme.bg : Theme.fg
-					font.weight: Theme.weight(Font.Medium)
+					font.weight: Font.Medium
 				}
 			}
 

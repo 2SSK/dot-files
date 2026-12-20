@@ -101,6 +101,7 @@ Singleton {
 			"refresh": 0xeb13,
 			"reload": 0xf3ae,
 			"scale": 0xebc2,
+			"device-sd-card": 0xf384,
 			"settings": 0xeb20,
 			"stack-2": 0xeef7,
 			"sun": 0xeb30,

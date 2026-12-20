@@ -23,8 +23,6 @@ from string import Template
 
 SHARE = Path(__file__).resolve().parents[2] / "share/desktop"
 THEMES = SHARE / "themes"
-# families made on this machine (matugen's, from the wallpaper), beside the hand-made ones
-MADE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "desktop/themes"
 TEMPLATES = SHARE / "templates"
 FONTS = SHARE / "fonts.toml"  # the font collections; shell.json's fonts.collection picks one
 DEFAULT_FONTS = "inter"
@@ -44,10 +42,8 @@ def targets():
 
 
 def files():
-    """Every family's file by name; a made one doesn't hide a hand-made one of the same name."""
-    found = {p.stem: p for p in MADE.glob("*.toml")}
-    found.update({p.stem: p for p in THEMES.glob("*.toml")})
-    return dict(sorted(found.items()))
+    """Every family's file by name."""
+    return {p.stem: p for p in sorted(THEMES.glob("*.toml"))}
 
 
 def path_of(family):

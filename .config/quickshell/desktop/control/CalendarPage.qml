@@ -268,7 +268,7 @@ Column {
 		font.family: Theme.fontHeading
 		font.hintingPreference: Theme.hinting
 		font.pixelSize: Theme.textLabel
-		font.weight: Theme.weight(Font.DemiBold)
+		font.weight: Font.DemiBold
 		font.capitalization: Font.AllUppercase
 		font.letterSpacing: 0.6
 	}
@@ -298,9 +298,17 @@ Column {
 
 		UiText {
 			anchors.verticalCenter: parent.verticalCenter
-			text: Qt.formatDate(root.chosen, "dddd, d MMMM")
+			// today with the time in UTC beside it, for the people and servers that keep it
+			textFormat: Text.StyledText
+			text: Qt.formatDate(root.chosen, "dddd, d MMMM") + (Events.key(root.chosen) === Events.key(utc.date) ? `&nbsp;&nbsp;<font color="${Theme.fgMuted}">UTC ${utc.date.toISOString().slice(11, 16)}</font>` : "")
 			font.family: Theme.fontHeading
-			font.weight: Theme.weight(Font.DemiBold)
+			font.weight: Font.DemiBold
+
+			SystemClock {
+				id: utc
+
+				precision: SystemClock.Minutes
+			}
 		}
 
 		Row {

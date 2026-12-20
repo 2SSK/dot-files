@@ -25,7 +25,8 @@ Singleton {
 	readonly property bool wayland: !!Quickshell.env("WAYLAND_DISPLAY")
 	readonly property string position: wayland || bar.position === "top" || bar.position === "bottom" ? bar.position : "top"
 	readonly property bool vertical: position === "left" || position === "right"
-	readonly property bool island: bar.style === "island"
+	// the frame round the screen (Frame.qml): Wayland only, i3's bar draws its own corners
+	readonly property bool frame: wayland && bar.frame
 
 	// write shell.json soon after the last change (sliders change many times a second)
 	function set(group: string, key: string, value: var): void {
@@ -57,18 +58,18 @@ Singleton {
 			id: adapter
 
 			property JsonObject bar: JsonObject {
-				property string style: "island" // island: a floating pill; static: the whole edge
+				property bool frame: true // the bar carried on round the screen as a frame (Frame.qml)
 				property bool capsules: true
 				property string position: "top" // top, bottom, left or right
-				property int size: 34
+				property int size: 44
 				property real opacity: 0.85
-				property var left: ["workspaces", "scratchpad", "stats"]
+				property var left: ["workspaces", "scratchpad"]
 				property var center: ["clock"]
-				property var right: ["tray", "battery", "notifications"]
+				property var right: ["stats", "tray", "battery", "notifications", "power"]
 			}
 			property JsonObject fonts: JsonObject {
 				property real scale: 1.15 // the shell's text against its base sizes
-				property string collection: "inter" // the whole desktop's fonts (desktop font set): inter, geist, blex or terminess
+				property string collection: "inter" // the whole desktop's fonts (desktop font set): inter, geist or iosevka
 				property int barWeight: 600 // the bar's text: 500 medium, 600 semibold
 				property int weight: 500 // body text: 400 regular, 500 medium, 600 semibold
 			}

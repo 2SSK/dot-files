@@ -19,12 +19,10 @@ theme mode toggle                   # dark ⇄ light (also: mode dark|light)
 | catppuccin | mocha | latte |
 | gruvbox | dark | light |
 | rosepine | main | dawn |
-| eink | near-white ink on charcoal | near-black ink on warm paper; for black-and-white wallpapers |
 | kanagawa | wave | lotus |
-| dracula | night purples, pinks and cyans (muted text a shade lighter than its comment colour, for contrast) | Alucard, Dracula's official light |
-| nord | Polar Night | Snow Storm (Nord colours; Nord ships no light theme) |
+| paper | ink on charcoal | black ink on beige paper, one blue accent, after [hayyoth.org](https://hayyoth.org) |
 
-Palette values are copied from each project's official ports, with attribution in
+Palette values are copied from each project's official ports (paper is made here), with attribution in
 `~/.local/share/desktop/themes/<family>.toml`. Every variant passes WCAG AA contrast
 (text 4.5:1, muted text 3:1); the renderer refuses one that doesn't.
 
@@ -91,8 +89,10 @@ clocks, big numbers and titles) and the monospace font (terminals, editors, code
 | --- | --- | --- | --- | --- |
 | `inter` *(default)* | Inter | Inter Display | JetBrainsMono Nerd Font | `inter-font`, `ttf-jetbrains-mono-nerd` |
 | `geist` | Geist | Geist | GeistMono Nerd Font | `otf-geist` (AUR), `otf-geist-mono-nerd` |
-| `blex` | IBM Plex Sans | IBM Plex Sans | BlexMono Nerd Font | `ttf-ibm-plex`, `ttf-ibmplex-mono-nerd` |
-| `terminess` | Terminess Nerd Font | Terminess Nerd Font | Terminess Nerd Font | `ttf-terminus-nerd` |
+| `iosevka` | Iosevka Aile | Iosevka Aile | Iosevka Nerd Font | `ttc-iosevka-aile`, `ttf-iosevka-nerd` |
+
+Iosevka Aile is Iosevka's own sans-serif, drawn to go with it, as Inter goes with JetBrains Mono and
+Geist with Geist Mono.
 
 ```sh
 desktop font list         # the collections, * the current one, and any font not installed

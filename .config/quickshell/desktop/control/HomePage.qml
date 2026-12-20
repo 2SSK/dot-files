@@ -8,14 +8,26 @@ import qs
 import qs.services
 import qs.widgets
 
-// Home: the connections in one card (a name opens its page), quick toggles as round-icon tiles, the
-// display and the sound as thick bars with the output and input to pick, the power profile, the media
-// player while something plays, and the date and battery at the foot.
+// Home, the control center's one page: Wi-Fi and Bluetooth (a name opens its page), four quick
+// toggles, the display and the sound as thick bars with the output to pick, the power profile, To-do
+// and Notes, and the media player while something plays. The date and the battery head the panel
+// (summary); the bell beside it opens the notifications.
 Column {
 	id: root
 
 	readonly property string title: "Control center"
-	readonly property var actions: []
+	// the header's line: "sun, 20 Dec 2026 · 80% · 3h 10m left"
+	readonly property string summary: {
+		const date = `${Qt.formatDateTime(clock.date, "ddd").toLowerCase()}, ${Qt.formatDateTime(clock.date, "d MMM yyyy")}`;
+		if (!Battery.present)
+			return date;
+		const remaining = Battery.charging ? Battery.device?.timeToFull ?? 0 : Battery.device?.timeToEmpty ?? 0;
+		const tail = Battery.device?.state === UPowerDeviceState.FullyCharged ? " · full" : remaining > 60 ? " · " + duration(remaining) + (Battery.charging ? " to full" : " left") : Battery.charging ? " · charging" : "";
+		return `${date} · ${Math.round(Battery.percent)}%${tail}`;
+	}
+	readonly property var actions: [
+		{ glyph: Notifications.dnd ? Icons.g("bell-off") : Icons.g("bell"), on: Notifications.unread > 0, act: () => Panel.controlPage = "notifications" }
+	]
 	property string picking: "" // the device list open in the sound card: "out", "in" or none
 	readonly property real half: (width - 10) / 2
 	readonly property real quarter: (width - 30) / 4
@@ -103,7 +115,7 @@ Column {
 				width: parent.width
 				text: conn.label
 				elide: Text.ElideRight
-				font.weight: Theme.weight(Font.DemiBold)
+				font.weight: Font.DemiBold
 				font.pixelSize: Theme.textLabel
 			}
 
@@ -137,79 +149,65 @@ Column {
 		}
 	}
 
+	// a tile holding one connection: its round toggle, its name and state, a click on those opening its page
+	component ConnectionTile: Rectangle {
+		default property alias row: holder.data
+
+		width: root.half
+		height: 58
+		radius: Theme.radiusCard + 4
+		color: Qt.alpha(Theme.surface, 0.62)
+
+		Item {
+			id: holder
+
+			x: 12
+			width: parent.width - 24
+			height: parent.height
+		}
+	}
+
 	Row {
 		spacing: 10
 
-		Rectangle {
-			width: root.half
-			height: 126
-			radius: Theme.radiusCard + 4
-			color: Qt.alpha(Theme.surface, 0.62)
-
-			Column {
-				x: 12
-				width: parent.width - 24
+		ConnectionTile {
+			Connection {
 				anchors.verticalCenter: parent.verticalCenter
-				spacing: 4
-
-				Connection {
-					glyph: Connectivity.wifi ? Icons.g("wifi") : Icons.g("wifi-off")
-					label: "Wi-Fi"
-					detail: !Connectivity.wifiAvailable ? "Not available" : !Connectivity.wifi ? "Off" : Connectivity.network || "Not connected"
-					on: Connectivity.wifi
-					available: Connectivity.wifiAvailable
-					page: "wifi"
-					onToggled: Connectivity.toggleWifi()
-				}
-
-				Connection {
-					glyph: Connectivity.bluetooth ? Icons.g("bluetooth") : Icons.g("bluetooth-off")
-					label: "Bluetooth"
-					detail: !Connectivity.bluetoothAvailable ? "Not available" : !Connectivity.bluetooth ? "Off" : Connectivity.device || "On"
-					on: Connectivity.bluetooth
-					available: Connectivity.bluetoothAvailable
-					page: "bluetooth"
-					onToggled: Connectivity.toggleBluetooth()
-				}
-
-				Connection {
-					glyph: Connectivity.airplane ? Icons.g("plane") : Icons.g("plane-off")
-					label: "Airplane mode"
-					detail: Connectivity.airplane ? "Wi-Fi and Bluetooth off" : "Off"
-					on: Connectivity.airplane
-					available: Connectivity.wifiAvailable || Connectivity.bluetoothAvailable
-					onToggled: Connectivity.toggleAirplane()
-				}
+				glyph: Connectivity.wifi ? Icons.g("wifi") : Icons.g("wifi-off")
+				label: "Wi-Fi"
+				detail: !Connectivity.wifiAvailable ? "Not available" : !Connectivity.wifi ? "Off" : Connectivity.network || "Not connected"
+				on: Connectivity.wifi
+				available: Connectivity.wifiAvailable
+				page: "wifi"
+				onToggled: Connectivity.toggleWifi()
 			}
 		}
 
-		Column {
-			spacing: 10
-
-			RoundTile {
-				width: root.half
-				height: 58
-				glyph: Notifications.dnd ? Icons.g("bell-off") : Icons.g("bell")
-				label: "Do Not Disturb"
-				detail: Notifications.dnd ? "On" : "Off"
-				on: Notifications.dnd
-				onClicked: Notifications.dnd = !Notifications.dnd
-			}
-
-			RoundTile {
-				width: root.half
-				height: 58
-				glyph: Icons.g("video")
-				label: "Screen recording"
-				detail: Recorder.recording ? "Recording" : "Off"
-				on: Recorder.recording
-				onClicked: Recorder.toggle()
+		ConnectionTile {
+			Connection {
+				anchors.verticalCenter: parent.verticalCenter
+				glyph: Connectivity.bluetooth ? Icons.g("bluetooth") : Icons.g("bluetooth-off")
+				label: "Bluetooth"
+				detail: !Connectivity.bluetoothAvailable ? "Not available" : !Connectivity.bluetooth ? "Off" : Connectivity.device || "On"
+				on: Connectivity.bluetooth
+				available: Connectivity.bluetoothAvailable
+				page: "bluetooth"
+				onToggled: Connectivity.toggleBluetooth()
 			}
 		}
 	}
 
 	Row {
 		spacing: 10
+
+		RoundTile {
+			width: root.quarter
+			wide: false
+			glyph: Notifications.dnd ? Icons.g("bell-off") : Icons.g("bell")
+			label: "Do Not Disturb"
+			on: Notifications.dnd
+			onClicked: Notifications.dnd = !Notifications.dnd
+		}
 
 		RoundTile {
 			width: root.quarter
@@ -224,28 +222,19 @@ Column {
 		RoundTile {
 			width: root.quarter
 			wide: false
-			glyph: Icons.g("coffee")
-			label: "Awake"
-			on: Idle.awake
-			onClicked: Idle.awake = !Idle.awake
-		}
-
-		RoundTile {
-			width: root.quarter
-			wide: false
-			glyph: Audio.micMuted ? Icons.g("microphone-off") : Icons.g("microphone")
-			label: "Microphone"
-			on: !Audio.micMuted
-			onClicked: Audio.toggleMic()
-		}
-
-		RoundTile {
-			width: root.quarter
-			wide: false
 			glyph: Icons.g("sun-moon")
 			label: "Dark mode"
 			on: Theme.palette.mode !== "light"
 			onClicked: Quickshell.execDetached(["theme", "mode", "toggle"])
+		}
+
+		RoundTile {
+			width: root.quarter
+			wide: false
+			glyph: Icons.g("coffee")
+			label: "Awake"
+			on: Idle.awake
+			onClicked: Idle.awake = !Idle.awake
 		}
 	}
 
@@ -269,8 +258,8 @@ Column {
 		}
 	}
 
-	// the levels in one card, each icon saying what it is: the display, then the sound out and in, each
-	// with its device to pick
+	// the levels in one card, each icon saying what it is: the display, then the sound out with its device
+	// to pick (the microphone and its input are in Settings → Sound)
 	Card {
 		LevelBar {
 			visible: Brightness.available
@@ -291,19 +280,6 @@ Column {
 
 		Picker {
 			kind: "out"
-		}
-
-		LevelBar {
-			width: parent.width
-			glyph: Audio.micMuted ? Icons.g("microphone-off") : Icons.g("microphone")
-			value: Audio.micVolume
-			muted: Audio.micMuted
-			onMoved: value => Audio.setMic(value)
-			onIconClicked: Audio.toggleMic()
-		}
-
-		Picker {
-			kind: "in"
 		}
 	}
 
@@ -375,7 +351,7 @@ Column {
 							text: choice.modelData.label
 							color: choice.on ? Theme.fg : Theme.fgMuted
 							font.pixelSize: Theme.textCaption
-							font.weight: Theme.weight(Font.Medium)
+							font.weight: Font.Medium
 						}
 					}
 
@@ -511,50 +487,103 @@ Column {
 		}
 	}
 
+	// To-do and Notes: how many, and a click opens the page
+	component PageTile: Rectangle {
+		id: tile
+
+		property string glyph
+		property string label
+		property string detail
+		property string page
+
+		width: root.half
+		height: 58
+		radius: Theme.radiusCard + 4
+		color: Qt.alpha(Theme.surface, tileHover.hovered ? 0.85 : 0.62)
+
+		Rectangle {
+			id: tileKnob
+
+			x: 12
+			anchors.verticalCenter: parent.verticalCenter
+			width: 32
+			height: 32
+			radius: 16
+			color: Qt.alpha(Theme.fg, 0.12)
+
+			Glyph {
+				anchors.centerIn: parent
+				glyph: tile.glyph
+				font.pixelSize: 16
+			}
+		}
+
+		Column {
+			anchors.left: tileKnob.right
+			anchors.leftMargin: 10
+			anchors.right: tileChevron.left
+			anchors.verticalCenter: parent.verticalCenter
+
+			UiText {
+				width: parent.width
+				text: tile.label
+				elide: Text.ElideRight
+				font.weight: Font.DemiBold
+				font.pixelSize: Theme.textLabel
+			}
+
+			UiText {
+				width: parent.width
+				text: tile.detail
+				elide: Text.ElideRight
+				color: Theme.fgMuted
+				font.pixelSize: Theme.textCaption
+			}
+		}
+
+		Glyph {
+			id: tileChevron
+
+			anchors.right: parent.right
+			anchors.rightMargin: 12
+			anchors.verticalCenter: parent.verticalCenter
+			glyph: Icons.g("chevron-right")
+			color: Theme.fgMuted
+			font.pixelSize: 14
+		}
+
+		HoverHandler {
+			id: tileHover
+		}
+
+		MouseArea {
+			anchors.fill: parent
+			cursorShape: Qt.PointingHandCursor
+			onClicked: Panel.controlPage = tile.page
+		}
+	}
+
+	Row {
+		spacing: 10
+
+		PageTile {
+			glyph: Icons.g("checklist")
+			label: "To-do"
+			detail: Todo.open === 0 ? "All done" : `${Todo.open} open`
+			page: "todo"
+		}
+
+		PageTile {
+			glyph: Icons.g("notes")
+			label: "Notes"
+			detail: Notes.notes.length === 1 ? "1 note" : `${Notes.notes.length} notes`
+			page: "notes"
+		}
+	}
+
 	// only while something plays (an empty card was just a big blank)
 	MediaCard {
 		visible: Media.players.length > 0
 		width: parent.width
-	}
-
-	// the date, and the battery: how full, and how long it lasts or takes to fill
-	Item {
-		width: root.width
-		height: 24
-
-		UiText {
-			anchors.left: parent.left
-			anchors.leftMargin: 4
-			anchors.verticalCenter: parent.verticalCenter
-			text: Qt.formatDateTime(clock.date, "dddd, d MMMM")
-			color: Theme.fgMuted
-			font.pixelSize: Theme.textCaption
-		}
-
-		Row {
-			readonly property real remaining: Battery.charging ? Battery.device?.timeToFull ?? 0 : Battery.device?.timeToEmpty ?? 0
-			readonly property bool low: !Battery.charging && Battery.percent <= Battery.threshold
-
-			visible: Battery.present
-			anchors.right: parent.right
-			anchors.rightMargin: 4
-			anchors.verticalCenter: parent.verticalCenter
-			spacing: 6
-
-			Glyph {
-				anchors.verticalCenter: parent.verticalCenter
-				glyph: Icons.g(Battery.charging ? "battery-charging" : "battery-2")
-				color: parent.low ? Theme.error : Battery.charging ? Theme.success : Theme.fgMuted
-				font.pixelSize: 15
-			}
-
-			UiText {
-				anchors.verticalCenter: parent.verticalCenter
-				text: Math.round(Battery.percent) + "%" + (Battery.device?.state === UPowerDeviceState.FullyCharged ? " · full" : parent.remaining > 60 ? " · " + root.duration(parent.remaining) + (Battery.charging ? " to full" : " left") : Battery.charging ? " · charging" : "")
-				color: parent.low ? Theme.error : Theme.fgMuted
-				font.pixelSize: Theme.textCaption
-				font.features: ({ tnum: 1 })
-			}
-		}
 	}
 }

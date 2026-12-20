@@ -7,7 +7,7 @@ import qs.services
 import qs.widgets
 
 // A month from the start of the week holding the 1st: today filled, the chosen day ringed, a dot
-// under days with something on, weekends softer, the ISO week down the side. A click picks a day;
+// under days with something on (one of each kind: reminders, all-day events, alarms), weekends softer, the ISO week down the side. A click picks a day;
 // Today comes back to it.
 Column {
 	id: root
@@ -46,10 +46,19 @@ Column {
 		return Math.ceil(((d - new Date(Date.UTC(d.getUTCFullYear(), 0, 1))) / 86400000 + 1) / 7);
 	}
 
-	function busy(day: date): bool {
+	// what's on a day, a colour each: timed events (reminders) the accent, all-day events the second
+	// colour, a one-off alarm amber
+	function kinds(day: date): var {
 		Events.events;
 		Alarms.alarms;
-		return Events.has(day) || Alarms.alarms.some(a => a.enabled && a.repeat === "once" && a.date === Qt.formatDate(day, "yyyy-MM-dd"));
+		const on = Events.on(day), out = [];
+		if (on.some(e => e.time))
+			out.push(Theme.primary);
+		if (on.some(e => !e.time))
+			out.push(Theme.secondary);
+		if (Alarms.alarms.some(a => a.enabled && a.repeat === "once" && a.date === Qt.formatDate(day, "yyyy-MM-dd")))
+			out.push(Theme.warning);
+		return out;
 	}
 
 	spacing: 12
@@ -68,8 +77,8 @@ Column {
 			anchors.verticalCenter: parent.verticalCenter
 			text: Qt.formatDate(new Date(root.year, root.month, 1), "MMMM yyyy")
 			font.family: Theme.fontHeading
-			font.pixelSize: Theme.size(Theme.px(16))
-			font.weight: Theme.weight(Font.DemiBold)
+			font.pixelSize: Theme.px(16)
+			font.weight: Font.DemiBold
 		}
 
 		Row {
@@ -92,7 +101,7 @@ Column {
 					text: "Today"
 					color: Theme.primary
 					font.pixelSize: Theme.textLabel
-					font.weight: Theme.weight(Font.DemiBold)
+					font.weight: Font.DemiBold
 				}
 
 				HoverHandler {
@@ -240,19 +249,28 @@ Column {
 								anchors.centerIn: parent
 								text: day.modelData.getDate()
 								color: day.today ? Theme.primaryText : !day.inMonth ? Qt.alpha(Theme.fgMuted, 0.5) : day.weekend ? Theme.fgMuted : Theme.fg
-								font.weight: Theme.weight(day.today ? Font.Bold : Font.DemiBold) // semibold: solid numbers in the grid
+								font.weight: day.today ? Font.Bold : Font.DemiBold // semibold: solid numbers in the grid
 								font.features: ({ tnum: 1 })
 							}
 
-							Rectangle {
-								visible: root.busy(day.modelData)
+							Row {
 								anchors.horizontalCenter: parent.horizontalCenter
 								anchors.bottom: parent.bottom
 								anchors.bottomMargin: 1
-								width: 4
-								height: 4
-								radius: 2
-								color: day.today ? Theme.primaryText : Theme.primary
+								spacing: 2
+
+								Repeater {
+									model: root.kinds(day.modelData)
+
+									delegate: Rectangle {
+										required property color modelData
+
+										width: 4
+										height: 4
+										radius: 2
+										color: day.today ? Theme.primaryText : modelData
+									}
+								}
 							}
 
 							HoverHandler {

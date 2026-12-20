@@ -131,12 +131,12 @@ next_boot_fakes() { # shell.json rotating at boot over the pictures, a shutdown 
 
 @test "next-boot: from the theme's folder when it has more than one" {
 	next_boot_fakes
-	mkdir -p "$BATS_TEST_TMPDIR/pics/nord" "$XDG_STATE_HOME/desktop/theme"
-	echo x >"$BATS_TEST_TMPDIR/pics/nord/x.png" && echo y >"$BATS_TEST_TMPDIR/pics/nord/y.png"
-	printf 'family=nord\nmode=dark\n' >"$XDG_STATE_HOME/desktop/theme/current"
-	ln -sfn "$BATS_TEST_TMPDIR/pics/nord/x.png" "$XDG_STATE_HOME/desktop/wallpaper"
+	mkdir -p "$BATS_TEST_TMPDIR/pics/kanagawa" "$XDG_STATE_HOME/desktop/theme"
+	echo x >"$BATS_TEST_TMPDIR/pics/kanagawa/x.png" && echo y >"$BATS_TEST_TMPDIR/pics/kanagawa/y.png"
+	printf 'family=kanagawa\nmode=dark\n' >"$XDG_STATE_HOME/desktop/theme/current"
+	ln -sfn "$BATS_TEST_TMPDIR/pics/kanagawa/x.png" "$XDG_STATE_HOME/desktop/wallpaper"
 	run "$WALL" next-boot
-	[ "$(readlink "$XDG_STATE_HOME/desktop/wallpaper")" = "$BATS_TEST_TMPDIR/pics/nord/y.png" ]
+	[ "$(readlink "$XDG_STATE_HOME/desktop/wallpaper")" = "$BATS_TEST_TMPDIR/pics/kanagawa/y.png" ]
 }
 
 @test "wayland: awww fades to a new one, restores without a fade, its daemon started when it isn't up" {

@@ -13,7 +13,7 @@ PopupWindow {
 	readonly property bool open: Panel.peek && !Panel.barShown
 	readonly property string position: Config.position
 	readonly property bool vertical: Config.vertical
-	readonly property real reach: Config.bar.size + (Config.island ? 6 : 0) + 24 // bar, gap, shadow room
+	readonly property real reach: Config.bar.size + 24 // the bar and shadow room
 
 	// mapped while open, unmapped once faded (X stacks by mapping order)
 	property bool shown: false
@@ -81,8 +81,8 @@ PopupWindow {
 		width: root.island.width
 		height: root.island.height
 		// slid by x/y, not a transform: the window's shape follows geometry
-		x: (root.position === "right" ? parent.width - width - (Config.island ? 6 : 0) : root.position === "left" ? (Config.island ? 6 : 0) : root.island.x) + (root.vertical ? away : 0)
-		y: (root.position === "bottom" ? parent.height - height - (Config.island ? 6 : 0) : root.position === "top" ? (Config.island ? 6 : 0) : root.island.y) + (root.vertical ? 0 : away)
+		x: (root.position === "right" ? parent.width - width : root.position === "left" ? 0 : root.island.x) + (root.vertical ? away : 0)
+		y: (root.position === "bottom" ? parent.height - height : root.position === "top" ? 0 : root.island.y) + (root.vertical ? 0 : away)
 		radius: root.island.radius
 		color: root.island.color
 		border.width: root.island.border.width

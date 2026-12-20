@@ -4,9 +4,11 @@ import QtQuick
 import qs
 import qs.services
 import qs.widgets
+import "../services/when.js" as When
 
 // One line to add an event, reminder or alarm to a day, with its time (a reminder's may run on:
-// "09:30-10:15"), its text and how often. Enter adds it.
+// "09:30-10:15"), its text and how often. Enter adds it. The text may say it all in plain words,
+// "standup tomorrow 10:30 weekdays" (when.js), and a hint under the line says what it understood.
 Column {
 	id: root
 
@@ -32,7 +34,24 @@ Column {
 		what.focusField();
 	}
 
+	// what the text says in plain words, when it says any of the day, time or how often
+	readonly property var plain: {
+		const typed = what.text.trim();
+		const r = When.parse(typed, new Date());
+		return r.text !== typed && r.text !== "" ? r : null;
+	}
+
 	function add(): void {
+		if (kind !== "alarm" && plain) {
+			const r = plain;
+			Events.add(Events.dateOf(r.date), r.time || (kind === "reminder" ? time.text : ""), r.text, r.repeat || eventRepeat);
+			time.text = "";
+			what.text = "";
+			eventRepeat = "";
+			picking = false;
+			added();
+			return;
+		}
 		const timed = kind !== "event";
 		if (kind === "alarm" ? !/^\d{1,2}:\d{2}$/.test(time.text.trim()) : timed && !Events.times(time.text).time)
 			return time.focusField();
@@ -97,7 +116,7 @@ Column {
 
 			width: parent.width - kindChip.width - (dateChip.visible ? dateChip.width + 8 : 0) - (time.visible ? time.width + 8 : 0) - (often.visible ? often.width + 8 : 0) - 8
 			height: 34
-			placeholder: root.kind === "alarm" ? "Label, and Enter" : "What, and Enter"
+			placeholder: root.kind === "alarm" ? "Label, and Enter" : "What, or \"standup tomorrow 10:30\""
 			onAccepted: root.add()
 		}
 
@@ -114,6 +133,15 @@ Column {
 					root.eventRepeat = root.step(Events.repeats, root.eventRepeat);
 			}
 		}
+	}
+
+	// what the plain words came to, before Enter
+	UiText {
+		visible: root.kind !== "alarm" && root.plain !== null
+		x: 4
+		text: root.plain ? "→ " + When.describe(root.plain, new Date()) : ""
+		color: Theme.primary
+		font.pixelSize: Theme.textCaption
 	}
 
 	MonthGrid {

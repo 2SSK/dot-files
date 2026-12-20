@@ -102,7 +102,7 @@ Item {
 						width: parent.width
 						text: Notes.heading(entry.modelData)
 						elide: Text.ElideRight
-						font.weight: Theme.weight(Font.Medium)
+						font.weight: Font.Medium
 					}
 
 					UiText {

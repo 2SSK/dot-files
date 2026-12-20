@@ -51,3 +51,9 @@ setup() {
 	local conf="$BATS_TEST_DIRNAME/../.config/kitty/kitty.conf"
 	[ "$(grep -n 'theme/kitty.conf' "$conf" | cut -d: -f1)" -lt "$(grep -n 'kitty-retro.conf' "$conf" | cut -d: -f1)" ]
 }
+
+@test "on: the desktop's mono font, a size up (16 pt), no font of its own" {
+	"$RETRO" on
+	grep -qx "font_size 16" "$CONF"
+	! grep -q "^font_family\|^bold_font\|Fixedsys" "$CONF"
+}

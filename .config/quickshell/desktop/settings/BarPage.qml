@@ -11,25 +11,20 @@ Column {
 	spacing: 24
 
 	Section {
-		title: "Look"
+		title: "Bar"
 
 		SettingRow {
-			label: "Style"
-			hint: "Island floats as a pill; static fills the whole edge."
-			Choice {
-				options: [{ value: "island", label: "Island" }, { value: "static", label: "Static" }]
-				value: Config.bar.style
-				// each style with its own look: the island plain, the static bar in chips (toggle below)
-				onPicked: value => {
-					Config.set("bar", "style", value);
-					Config.set("bar", "capsules", value === "static");
-				}
+			label: "Frame"
+			hint: "The bar carried on round the screen, its corners rounded."
+			Toggle {
+				checked: Config.bar.frame
+				onToggled: checked => Config.set("bar", "frame", checked)
 			}
 		}
 
 		SettingRow {
-			label: "Capsules"
-			hint: "Round pills on the island, soft chips on the static bar."
+			label: "Chips"
+			hint: "Each widget in a soft chip; off, thin bars between them."
 			Toggle {
 				checked: Config.bar.capsules
 				onToggled: checked => Config.set("bar", "capsules", checked)
@@ -60,6 +55,7 @@ Column {
 
 		SettingRow {
 			label: "Opacity"
+			hint: Config.frame ? "Without the frame: with it the bar is solid, as the frame is." : ""
 			Range {
 				from: 0.4
 				to: 1

@@ -84,11 +84,6 @@ images() {
 		done
 }
 
-recolour() { # matugen's theme follows the wallpaper (and is applied when it's the theme in use)
-	command -v matugen >/dev/null || return 0
-	setsid -f theme wallpaper >/dev/null 2>&1
-}
-
 # Live wallpapers: one player at a time, told to pause and play over mpv's own control socket
 player="${DESKTOP_LIVE_PLAYER:-mpvpaper}"
 live_socket="${DESKTOP_LIVE_SOCKET:-${XDG_RUNTIME_DIR:-/tmp}/desktop-live-wallpaper.sock}"
@@ -159,11 +154,6 @@ next_boot() {
 	ln -sfn "$next" "$state/wallpaper"
 	date +%s >"$state/wallpaper-changed"
 	screens
-	# shutting down: matugen's colours made and rendered for the next login, no app reloaded
-	if command -v matugen >/dev/null && [[ $family == matugen ]]; then
-		python3 "$here/../matugen_theme.py" "$next" "$state/themes/matugen.toml" &&
-			python3 "$here/../theme_render.py" render matugen "$(current_theme | cut -d' ' -f2)"
-	fi
 	return 0
 }
 
@@ -179,7 +169,6 @@ set)
 	ln -sfn "$2" "$state/wallpaper"
 	date +%s >"$state/wallpaper-changed"
 	screens
-	recolour
 	;;
 restore) # also when a screen appears: the player is started again to cover it
 	current="$(current_wallpaper)"

@@ -8,19 +8,20 @@
         "center": [
             "clock"
         ],
+        "frame": true,
         "left": [
             "workspaces",
-            "scratchpad",
-            "stats"
+            "scratchpad"
         ],
         "opacity": 0.85,
         "position": "top",
         "right": [
+            "stats",
             "battery",
-            "notifications"
+            "notifications",
+            "power"
         ],
-        "size": 35,
-        "style": "static"
+        "size": 44
     },
     "brightness": {
         "step": 5
@@ -37,9 +38,9 @@
     },
     "fonts": {
         "barWeight": 600,
-        "collection": "inter",
+        "collection": "iosevka",
         "scale": 1.15,
-        "weight": 600
+        "weight": 500
     },
     "idle": {
         "dim": 4,

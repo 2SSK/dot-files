@@ -4,8 +4,9 @@ import QtQuick
 import qs
 import qs.widgets
 
-// The power menu, a HangingPanel like the control center: the island widens and a row of tiles unfolds
-// from it. Arrows or a click pick, Enter or a click runs (twice for Log Out, Reboot and Shut Down),
+// The power menu, a HangingPanel like the control center: a row of tiles unfolds from the bar. Arrows or
+// a click pick, Enter or a click runs (Log Out, Reboot and Shut Down count down 3 s on the tile first:
+// again runs it at once, Escape or another tile calls it off),
 // 1–5 jump. The keys come through the compositor's "power" mode (Panel), on i3 and sway alike.
 HangingPanel {
 	id: root
@@ -48,7 +49,8 @@ HangingPanel {
 					width: tiles.tile
 					height: tiles.height
 					radius: Theme.radiusPanel
-					color: armed ? Theme.error : Theme.surface
+					color: armed ? Qt.tint(Theme.surface, Qt.alpha(Theme.error, 0.28)) : Theme.surface
+					clip: true
 
 					Behavior on color {
 						enabled: !Theme.switching
@@ -66,7 +68,7 @@ HangingPanel {
 							anchors.horizontalCenter: parent.horizontalCenter
 							glyph: Icons.g(action.modelData.glyph)
 							font.pixelSize: 25
-							color: action.armed ? Theme.primaryText : action.picked ? Theme.primary : Theme.fg
+							color: action.armed ? Theme.error : action.picked ? Theme.primary : Theme.fg
 
 							Behavior on color {
 								enabled: !Theme.switching
@@ -79,11 +81,28 @@ HangingPanel {
 
 						UiText {
 							anchors.horizontalCenter: parent.horizontalCenter
-							text: action.armed ? "Again" : action.modelData.label
-							color: action.armed ? Theme.primaryText : Theme.fg
+							text: action.armed ? "Now" : action.modelData.label
+							color: action.armed ? Theme.error : Theme.fg
 							font.pixelSize: Theme.textCaption
-							font.weight: Theme.weight(Font.DemiBold)
+							font.weight: Font.DemiBold
 						}
+					}
+
+					// the countdown, filling along the tile's foot over the 3 s
+					Rectangle {
+						anchors.bottom: parent.bottom
+						height: 4
+						color: Theme.error
+						width: 0
+
+						NumberAnimation on width {
+							running: action.armed
+							from: 0
+							to: action.width
+							duration: 3000
+						}
+
+						visible: action.armed
 					}
 
 					MouseArea {
@@ -123,10 +142,10 @@ HangingPanel {
 		}
 
 		UiText {
-			text: Panel.armed >= 0 ? `Press again to ${Panel.actions[Panel.armed].label.toLowerCase()}.` : "← → pick  ·  Enter runs  ·  1–5 jump"
+			text: Panel.armed >= 0 ? `${Panel.actions[Panel.armed].label} in 3 s  ·  again for now  ·  Esc calls it off` : "← → pick  ·  Enter runs  ·  1–5 jump"
 			color: Panel.armed >= 0 ? Theme.error : Theme.fgMuted
 			font.pixelSize: Theme.textCaption
-			font.weight: Theme.weight(Font.DemiBold)
+			font.weight: Font.DemiBold
 		}
 	}
 }

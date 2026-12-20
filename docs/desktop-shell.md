@@ -13,23 +13,22 @@ SwayFX rounds, shadows and blurs behind translucent windows (`.config/sway/effec
 
 ## Control center
 
-A panel that drops out of the middle of the bar, in its colour: the island widens, then it unfolds. At
-the top a row of six page tabs (a highlight slides to the one open) with the page's buttons, Settings
-and Power beside it, then the page. The bar's widgets open their page; from the keyboard,
-**Ctrl+Tab** / **Ctrl+Shift+Tab** (or Ctrl+PgDn / PgUp) turn the tabs and **Alt+1…6** jump to one.
-Todo and Notes have no tab: their keys open them, with a ‹ back to Home (Notes widens the panel for
-its list beside the editor).
+A panel that drops out of the middle of the bar, in its colour, one shape with it: one page, Home,
+headed by the date and the battery (`sun, 20 Dec 2026 · 80% · 3h 10m left`; a click opens the
+calendar) with the bell, Settings and Power. Its tiles open the other pages, which slide in over it
+with a ‹ back to Home (Backspace or Alt+← too); the bar's widgets and keys open them directly.
+**Ctrl+Tab** / **Ctrl+Shift+Tab** (or Ctrl+PgDn / PgUp) step through Home, Calendar, Notifications,
+Wi-Fi and Bluetooth. Notes widens the panel for its list beside the editor.
 
 | Page | Opened by | What's there |
 | --- | --- | --- |
-| Home | `$mod+c` | Wi-Fi, Bluetooth and Airplane mode in one card (a name opens its page); Do Not Disturb and screen recording; Night light, keep awake, microphone and dark mode as round tiles; the display and sound as thick bars (the output and input to pick); the power profile; the media player (any MPRIS player, browsers included; a switcher when several play; Space plays or pauses, ← → skip); the date and battery |
-| Calendar | the clock | two views, switched in the header. **Calendar**: a month (‹ ›; a dot under days with something on); a click picks a day, whose events, reminders and alarms show below; its + adds one to it. **Reminders & alarms**: one line to add an event, reminder or alarm on any day (click the kind to change it, the date chip for a small month, a time, the text, and for an alarm once / daily / weekdays), then the reminders coming up and every alarm with its switch. A reminder notifies when due; see Alarms. Kept in `~/.local/share/desktop/events.json` and `alarms.json` |
-| System monitor | cpu / mem / temp | CPU, memory and temperature with two minutes of history, disk, uptime, load |
-| Notifications | the bell, `$mod+n` | the history by day, Clear all; Do Not Disturb in the header |
-| Wi-Fi | the Wi-Fi icon | networks by signal: connect (a password for new secured ones), disconnect, forget; scans while open |
-| Bluetooth | the Bluetooth icon | devices: pair, connect, disconnect, forget, battery; the header scans. Paired devices are kept trusted (so they reconnect by themselves); one that can't connect, keeps dropping or can't pair says so and offers Re-pair (forget, pair again, connect). If that fails too, clear the device's own Bluetooth profile (ZMK: `&bt BT_CLR`) and Pair |
-| Todo | `$mod+Shift+t` | tasks with a priority (H/M/L, a click on it changes it), grouped high to low, done ones last; drag a task (anywhere on it) to reorder it (among another priority's tasks it takes theirs); kept in `~/.local/share/desktop/todo.json` |
-| Notes | `$mod+Shift+n` | notes of three kinds (text, checklist, code with Copy) with a colour tag; new, pin and delete in the header, search beside the list; kept in `~/.local/share/desktop/notes/` (a private folder) |
+| Home | `$mod+c` | Wi-Fi and Bluetooth as tiles (the round icon toggles, the name opens its page); Do Not Disturb, Night light, dark mode and keep awake as round tiles; the display and sound as thick bars (the output to pick; the microphone and input are in Settings → Sound); the power profile; To-do and Notes (how many, a click opens them); the media player (any MPRIS player, browsers included; a switcher when several play; Space plays or pauses, ← → skip) |
+| Calendar | the clock, the date in the header | two views, switched in the header. **Calendar**: a month (‹ ›; dots under days with something on, one of each kind: blue reminders, purple all-day events, amber alarms); a click picks a day, whose events, reminders and alarms show below (today with the time in UTC beside it); its + adds one to it, and the line takes plain words too: `standup tomorrow 10:30 weekdays`, `dentist fri 2pm`, `rent monthly 1 jan`, `review in 3 days` (the day, time and how often off the end of the line; a hint under it says what it understood). **Reminders & alarms**: one line to add an event, reminder or alarm on any day (click the kind to change it, the date chip for a small month, a time, the text, and for an alarm once / daily / weekdays), then the reminders coming up and every alarm with its switch. A reminder notifies when due; see Alarms. Kept in `~/.local/share/desktop/events.json` and `alarms.json` |
+| Notifications | the bell (the bar's or the header's), `$mod+n` | the history by day, Clear all; Do Not Disturb in the header |
+| Wi-Fi | the Wi-Fi tile, the Wi-Fi icon | networks by signal: connect (a password for new secured ones), disconnect, forget; scans while open |
+| Bluetooth | the Bluetooth tile, the Bluetooth icon | devices: pair, connect, disconnect, forget, battery; the header scans. Paired devices are kept trusted (so they reconnect by themselves); one that can't connect, keeps dropping or can't pair says so and offers Re-pair (forget, pair again, connect). If that fails too, clear the device's own Bluetooth profile (ZMK: `&bt BT_CLR`) and Pair |
+| Todo | the To-do tile, `$mod+Shift+t` | tasks with a priority (H/M/L, a click on it changes it), grouped high to low, done ones last; drag a task (anywhere on it) to reorder it (among another priority's tasks it takes theirs); kept in `~/.local/share/desktop/todo.json` |
+| Notes | the Notes tile, `$mod+Shift+n` | notes of three kinds (text, checklist, code with Copy) with a colour tag; new, pin and delete in the header, search beside the list; kept in `~/.local/share/desktop/notes/` (a private folder) |
 
 The gear opens the settings, the power icon the power menu. Escape or focusing another window
 closes it. Wi-Fi needs NetworkManager, Bluetooth BlueZ; without them the pages
@@ -68,7 +67,7 @@ switch them, the arrows (or Ctrl+N / Ctrl+P) move, Enter picks:
 | Apps | `$mod+d` | launches it; the ones used most come first. A time (`2:00 ist`, `14:30 utc`, a log timestamp) shows converted, and a sum (`12*4`, `3 x 4`, `2^10`, `15% of 80`, `200 + 10%`, `sqrt(2)`) worked out, above the apps: Enter copies the answer |
 | Emoji | `$mod+;` | copies it; recent ones first, search by name or group (`heart`, `food`) |
 | Files | `$mod+Shift+f` | **Enter** (or a click) copies the file itself (its `file://` URI as `text/uri-list` alone, as a file manager copies), so Ctrl+V in Teams, WhatsApp or a mail attaches it; **Ctrl+Enter** opens it; **Shift+Enter** copies its full path; **Ctrl+Shift+Enter** its content (text as text, an image as an image); the row's buttons do the same. Without a search, the files changed this week, newest first |
-| Themes | `$mod+Shift+y` | applies it and stays open, to try another; the sun/moon chip switches dark and light |
+| Themes | `$mod+Shift+y` | a slim row each, two to a line, in the theme's own colours with its accents as dots, a tick on the one applied; Enter applies it and stays open, to try another; the sun/moon chip switches dark and light |
 
 `desktop file open|file|path|content <file>` does the file actions (`copy-exact` puts a file on the Wayland clipboard as `text/uri-list` alone; `wl-copy` would add text), `desktop file find [query]` the
 search (fd and fzf over `$HOME`, leaving out `.git`, caches and dependencies). Opening picks by type:
@@ -126,8 +125,9 @@ again in 5 minutes (the list shows "Snoozed" meanwhile).
 `$mod+Shift+p`: the wallpapers, dropping out of the bar like the clipboard. Type to search by name,
 ↑ ↓ (or Tab) to move, Enter or a click sets one; the set one has a ring and a tick. The chip beside
 the search picks rotation: never, every 5 minutes, hourly, daily or each boot; the shuffle button
-sets one at random. The images come from `wallpaper.folders` (shell.json; the repo's and
-`~/Wallpaper-Bank`), from the current theme's folder when it has some (`~/Wallpaper-Bank/nord/`).
+sets one at random. Under them a chip for each folder, All first, picks which to show, four to a row;
+it opens on the current theme's folder when it has some (`~/Wallpaper-Bank/kanagawa/`). The images
+come from `wallpaper.folders` (shell.json; the repo's and `~/Wallpaper-Bank`).
 
 Each boot's wallpaper is picked as the system shuts down, not at login: a user service
 (`desktop-wallpaper-next`) runs `desktop wallpaper next-boot`, which sets the next one and redraws the
@@ -161,10 +161,12 @@ makes it lighter. i3 has no live wallpapers.
 
 ## Settings window
 
-`$mod+Shift+s` (or `qs -c desktop ipc call settings toggle`): Bar (style, capsules, position,
-height, opacity; picking a style also sets its capsules), Appearance (theme and dark/light, through `theme`),
-Notifications, Levels (volume/brightness steps, how long a level shows in the clock's place) and Power; Escape
-or focusing another window closes it. Changes
+`$mod+Shift+s` (or `qs -c desktop ipc call settings toggle`), six pages: **Appearance** (theme and
+dark/light, through `theme`; fonts; the bar: frame, chips, position, height, opacity; popups and the
+calendar's heads-up), **Sound & display** (outputs, inputs, apps; the night light; volume/brightness
+steps and how long a level shows in the clock's place), **Power**, **Timeshift**, **Keys** and
+**About**. A row whose control is too wide to leave its text room puts the control on a line below.
+Escape or focusing another window closes it. Changes
 apply at once and are written to `shell.json`, through the stow link into the repo, so they show up
 in `git diff`; Quickshell writes it with sorted keys and 4-space indents, as it's kept.
 
@@ -210,15 +212,19 @@ password field; Escape or Cancel declines, a wrong password shakes it and asks a
 
 | Setting (`bar.*`) | Values |
 | --- | --- |
-| `style` | `island` (a floating pill, as wide as what it holds) or `static` (the whole edge: status, workspace chips, clock) |
-| `capsules` | island: each part in a round pill; static: each widget in a soft chip |
+| `frame` | the bar carried on round the screen as a thin frame, the screen inside rounded at every corner (sway; on i3 the bar curves into the sides instead) |
+| `capsules` | each widget in a soft chip; off, thin bars between them |
 | `position` | `top`, `bottom`; `left`/`right` on sway only (i3 docks only top or bottom, so X11 uses the top) |
 | `size`, `opacity` | thickness in px, background opacity |
-| `left`, `center`, `right` | widgets: `launcher`, `workspaces`, `clock`, `stats`, `volume`, `brightness`, `battery`, `tray`, `recorder`, `notifications`, `scratchpad`, `controls`, `wifi`, `bluetooth`, `tools` (clipboard, todo, notes), `clipboard`, `notes`, `todo`, `power`. The island follows these lists; the static bar puts the status first, the workspaces in the middle and the clock last. Edited here only: Settings doesn't move them |
+| `left`, `center`, `right` | widgets: `launcher`, `workspaces`, `clock`, `stats`, `volume`, `brightness`, `battery`, `tray`, `recorder`, `notifications`, `scratchpad`, `controls`, `wifi`, `bluetooth`, `tools` (clipboard, todo, notes), `clipboard`, `notes`, `todo`, `power`. The bar lays them out as named: `left` at the start, `center` in the middle of the screen, `right` at the end. Edited here only: Settings doesn't move them |
 
-On the island, workspaces are dots: the ones with windows and the one you're on (i3 and sway drop
-empty ones), the current one a wide pill. The static bar shows its screen's five as Roman-numeral
-chips (VI–X on the laptop while a monitor has I–V), an accent sliding to the current one. After them, the scratchpad's window count while it holds any; a click shows or
+Workspaces are Roman-numeral chips for the ones in use on that screen (VI–X on the laptop while a
+monitor has I–V), as OgloTheNerd's bar draws them: each a chip a shade lighter than the bar, the
+current one inverted (filled in the text colour, its numeral dark), one showing on another screen
+outlined, an urgent one red. The clock reads `08:30 · sun, 20 Dec 2026` (an event coming up takes
+the date's place). `stats` is CPU and memory as chips, `CPU 12%` `MEM 41%`, their colour the level:
+normal, amber from medium (CPU 50%, memory 70%), red from alert (80%, 85%); the heat joins them
+only while it runs hot. After the workspaces, the scratchpad's window count while it holds any; a click shows or
 hides it. The scratchpad is one floating workspace (`desktop scratch`): `$mod+Shift+Return` adds the
 window to a tabbed, centred group, `$mod+minus` shows or hides the whole group, and inside it the usual
 keys tab, split and focus.
@@ -235,7 +241,6 @@ Hidden with `$mod+Shift+b`, the bar comes back over the windows while the pointe
 | F12 | capture panel: screenshots and recordings (F12 no longer reaches apps, e.g. browser dev tools) |
 | Ctrl+F12 | screenshot of a dragged region, no panel |
 | Shift+F12 | screenshot of the screen you're on, no panel |
-| `$mod+Shift+z` | zoom into the screen, as Tsoding's boomer does: the wheel zooms, a drag pans, Ctrl lights round the pointer, Esc quits (woomer on sway, boomer on i3: `desktop zoom`) |
 | `$mod+Shift+b` | hide / show the bar |
 | `$mod+n` | notifications (control center) |
 | `$mod+Shift+s` | settings |
@@ -266,9 +271,10 @@ history lasts until the shell restarts.
 
 ## Power menu
 
-A panel like the control center: the island widens and a row of tiles unfolds from it. Lock, Log Out,
-Lock & Suspend, Reboot, Shut Down; Log Out, Reboot and Shut Down take a second press while
-`power.confirm` is on. Nothing hibernates.
+A panel like the control center: a row of tiles unfolds from the bar. Lock, Log Out,
+Lock & Suspend, Reboot, Shut Down; while `power.confirm` is on, Log Out, Reboot and Shut Down count
+down 3 s on their tile first (a red bar fills its foot): press again to run it at once, Escape, another
+tile or the arrows call it off. Nothing hibernates.
 
 - **Lock** runs `loginctl lock-session`; on i3, xss-lock starts `desktop lock`: i3lock-color over the
   blurred, dimmed wallpaper (cached in `~/.cache/desktop`), a clock and a small ring that lights up
@@ -282,5 +288,5 @@ Lock & Suspend, Reboot, Shut Down; Log Out, Reboot and Shut Down take a second p
 ## IPC
 
 `qs -c desktop ipc call <target> <function>`: `audio up|down|mute|mic`, `brightness up|down`,
-`bar toggle`, `recorder toggle`, `notifications toggle|dnd|clear`, `settings toggle|page <bar|appearance|notifications|levels|power|timeshift|keys>`, `control toggle|open <page>|page <page>|close`, `clipboard toggle`, `wallpaper toggle|shuffle`, `launcher toggle <apps|emoji|files|themes>|close`, `switcher next|prev|commit|cancel|list`, `nightlight toggle`, `capture toggle|shot <region|window|screen>|record <region|window|screen>|stop`, `share pick <dir>` (desktop share-pick), `alarm stop|snooze`, `power open|toggle|close|next|prev|activate|pick <n>`,
+`bar toggle`, `recorder toggle`, `notifications toggle|dnd|clear`, `settings toggle|page <appearance|sound|power|timeshift|keys|about>`, `control toggle|open <page>|page <page>|close`, `clipboard toggle`, `wallpaper toggle|shuffle`, `launcher toggle <apps|emoji|files|themes>|close`, `switcher next|prev|commit|cancel|list`, `nightlight toggle`, `capture toggle|shot <region|window|screen>|record <region|window|screen>|stop`, `share pick <dir>` (desktop share-pick), `alarm stop|snooze`, `power open|toggle|close|next|prev|activate|pick <n>`,
 `theme reload`.

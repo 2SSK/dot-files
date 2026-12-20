@@ -5,18 +5,13 @@ import qs.services
 
 // The clock, and what just happened in its place: a level (volume, mic, brightness) or Caps/Num Lock
 // for osd.timeout, or a timed event coming up (calendar.nextUp minutes before); a small red dot beside
-// it while recording, quiet enough for the recording itself. Static: "12:31 PM · Mon, Nov 02",
-// the event in place of the date, a
-// level as icon, track and number. Island: the 24-hour time in a slot of one fixed size, everything
-// else swapped in inside it, a level as its icon and a short track. A side bar stacks hours over
+// it while recording, quiet enough for the recording itself. Along the bar: "08:30 · sun, 20 Dec 2026",
+// the event in place of the date, a level as icon, track and number. A side bar stacks hours over
 // minutes, a level filling its pill from the bottom. A click opens the calendar, or stops a recording.
 Item {
 	id: root
 
 	readonly property bool vertical: Config.vertical
-	readonly property bool island: Config.island
-	// the island's clock fills its capsule (Section leaves it no padding)
-	readonly property bool flush: island
 	readonly property real thick: Config.bar.size - 2 * Theme.barInset
 
 	readonly property bool osd: Panel.osdShown
@@ -27,7 +22,7 @@ Item {
 	readonly property var next: Events.nextUp
 	readonly property int minutes: next ? Math.max(1, Math.ceil((next.at - clock.date) / 60000)) : 0
 	readonly property string what: next ? (next.event.text.length > 28 ? next.event.text.slice(0, 27) + "…" : next.event.text) : ""
-	// what the pill shows on the island and a side bar: the newest news first
+	// what a side bar's pill shows: the newest news first
 	readonly property string showing: osd ? "osd" : next ? "event" : "time"
 
 	readonly property string osdGlyph: ({
@@ -43,9 +38,8 @@ Item {
 		return text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 	}
 
-	// the island's pill fits any of its contents, so it never changes size for them
-	implicitWidth: vertical ? thick : island ? widest.width + (Config.bar.capsules ? 48 : 20) : Math.max(wide.implicitWidth, wideLevel.implicitWidth)
-	implicitHeight: vertical ? stackedTime.implicitHeight + 16 : island ? thick : Math.max(wide.implicitHeight, wideLevel.implicitHeight)
+	implicitWidth: vertical ? thick : Math.max(wide.implicitWidth, wideLevel.implicitWidth)
+	implicitHeight: vertical ? stackedTime.implicitHeight + 16 : Math.max(wide.implicitHeight, wideLevel.implicitHeight)
 
 	SystemClock {
 		id: clock
@@ -53,16 +47,9 @@ Item {
 		precision: SystemClock.Minutes
 	}
 
-	TextMetrics {
-		id: widest
-
-		font: stackedTime.font
-		text: "00:00"
-	}
-
 	MouseArea {
 		anchors.fill: parent
-		anchors.margins: root.flush ? 0 : -6
+		anchors.margins: -6
 		cursorShape: Qt.PointingHandCursor
 		onClicked: root.recording ? Recorder.toggle() : Panel.toggleControl("calendar")
 	}
@@ -127,12 +114,12 @@ Item {
 		}
 	}
 
-	// recording, on the island and a side bar: in the slot's margin, so nothing moves
+	// recording, on a side bar: in the slot's margin, so nothing moves
 	Rectangle {
-		visible: (root.island || root.vertical) && opacity > 0
+		visible: root.vertical && opacity > 0
 		opacity: root.recording && !root.osd ? 1 : 0
-		x: root.vertical ? (root.width - width) / 2 : Math.round((root.width - widest.width) / 2) - width - 4
-		y: root.vertical ? 0 : Math.round((root.height - height) / 2)
+		x: (root.width - width) / 2
+		y: 0
 		width: 6
 		height: 6
 		radius: 3
@@ -149,29 +136,37 @@ Item {
 	component BarText: Label {
 		font.family: Theme.fontBar
 		font.weight: Theme.barWeight
-		font.pixelSize: Theme.size(root.vertical ? Theme.barFontSize - 3 : Theme.barFontSize)
+		font.pixelSize: root.vertical ? Theme.barFontSize - 3 : Theme.barFontSize
 		lineHeight: 0.9
 	}
 
 	// ---- static, along the bar: the whole line, or a level with its track
 
 	Layer {
-		visible: !root.island && !root.vertical
+		visible: !root.vertical
 		on: !root.osd
 
-		BarText {
+		// "08:30 · sun, 20 Dec 2026"; an event coming up in the date's place. Two texts on one baseline,
+		// the date a pixel up: lowercase and the comma sit low beside the time's tall digits, so on one
+		// line the date looked to sink
+		Row {
 			id: wide
 
-			textFormat: Text.StyledText
-			// "17:09  mon 07 dec": the time, then the date quieter and in lower case; an event coming up
-			// in the date's place
-			readonly property string tail: root.next ? `<font color="${Theme.primary}">${root.escaped(root.what)} in ${root.minutes} min</font>` : `<font color="${Theme.fgMuted}">${Qt.formatDateTime(clock.date, "ddd dd MMM").toLowerCase()}</font>`
-			text: `${root.recording ? `<font color="${Theme.error}">●</font>&nbsp;` : ""}${Qt.formatDateTime(clock.date, "HH:mm")}&nbsp;&nbsp;&nbsp;${tail}`
+			BarText {
+				textFormat: Text.StyledText
+				text: `${root.recording ? `<font color="${Theme.error}">●</font>&nbsp;` : ""}${Qt.formatDateTime(clock.date, "HH:mm")}&nbsp;·&nbsp;`
+			}
+
+			BarText {
+				y: -1
+				textFormat: Text.StyledText
+				text: root.next ? `<font color="${Theme.primary}">${root.escaped(root.what)} in ${root.minutes} min</font>` : `${Qt.formatDateTime(clock.date, "ddd").toLowerCase()}, ${Qt.formatDateTime(clock.date, "d MMM yyyy")}`
+			}
 		}
 	}
 
 	Layer {
-		visible: !root.island && !root.vertical
+		visible: !root.vertical
 		on: root.osd
 
 		Row {
@@ -235,10 +230,10 @@ Item {
 		}
 	}
 
-	// ---- the island's pill and a side bar's: one thing at a time
+	// ---- a side bar's pill: one thing at a time
 
 	Layer {
-		visible: root.island || root.vertical
+		visible: root.vertical
 		on: root.showing === "time"
 
 		BarText {
@@ -249,7 +244,7 @@ Item {
 	}
 
 	Layer {
-		visible: root.island || root.vertical
+		visible: root.vertical
 		on: root.showing === "event"
 
 		Grid {
@@ -267,53 +262,6 @@ Item {
 			BarText {
 				text: `${root.minutes}m`
 				color: Theme.primary
-			}
-		}
-	}
-
-	// the island: the level's icon and a short track that eases to the new value
-	Layer {
-		visible: root.island && !root.vertical
-		on: root.showing === "osd"
-
-		Row {
-			spacing: 8
-
-			Glyph {
-				anchors.verticalCenter: parent.verticalCenter
-				glyph: root.osdGlyph
-				color: root.osdTint
-				font.pixelSize: Theme.barIconSize - 2
-			}
-
-			Rectangle {
-				visible: root.level
-				anchors.verticalCenter: parent.verticalCenter
-				width: 36
-				height: 4
-				radius: 2
-				color: Qt.alpha(Theme.overlay, 0.9)
-
-				Rectangle {
-					width: parent.width * (root.muted ? 0 : Math.min(1, Panel.osdValue))
-					height: parent.height
-					radius: parent.radius
-					color: root.muted ? Theme.fgMuted : Theme.primary
-
-					Behavior on width {
-						NumberAnimation {
-							duration: Theme.normal
-							easing.type: Theme.curve
-						}
-					}
-				}
-			}
-
-			BarText {
-				visible: !root.level
-				anchors.verticalCenter: parent.verticalCenter
-				text: root.muted ? "off" : "on"
-				color: root.osdTint
 			}
 		}
 	}

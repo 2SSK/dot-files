@@ -6,8 +6,9 @@ import qs
 import qs.services
 import qs.widgets
 
-// Wallpapers, dropping out of the bar (a HangingPanel): search by name, the current theme's folder
-// or all of them, a rotate chip for how often a new one comes, and shuffle. On sway "All" lists the
+// Wallpapers, dropping out of the bar (a HangingPanel): search by name, a rotate chip for how often a
+// new one comes, and shuffle; under them a chip for each folder (~/Wallpaper-Bank/<family>, the theme's
+// first) and All, four to a row. On sway "All" lists the
 // live ones (videos, GIFs) too: one plays over the still wallpaper, picked again it stops, and picking
 // a still one stops it as well.
 HangingPanel {
@@ -20,10 +21,17 @@ HangingPanel {
 		{ value: "1d", label: "Daily" },
 		{ value: "boot", label: "Each boot" }
 	]
-	property bool all: Wallpaper.themeFiles.length === 0
+	// the folders holding wallpapers, by name (a theme's family names its own), the theme's first
+	readonly property var folders: {
+		const names = [...new Set(Wallpaper.files.map(f => f.split("/").slice(-2, -1)[0]))].filter(n => n && n !== "wallpapers" && n !== "Wallpaper-Bank").sort();
+		return names.includes(Wallpaper.family) ? [Wallpaper.family, ...names.filter(n => n !== Wallpaper.family)] : names;
+	}
+	// the folder shown, or "" for all of them
+	property string folder: Wallpaper.themeFiles.length > 0 ? Wallpaper.family : ""
+	readonly property bool all: folder === ""
 	readonly property var shown: {
 		const words = search.text.toLowerCase().split(/\s+/).filter(w => w);
-		return (all ? Wallpaper.files.concat(Wallpaper.liveFiles) : Wallpaper.themeFiles).filter(f => {
+		return (all ? Wallpaper.files.concat(Wallpaper.liveFiles) : Wallpaper.files.filter(f => f.split("/").slice(-2, -1)[0] === folder)).filter(f => {
 			const name = Format.fileName(f).toLowerCase();
 			return words.every(w => name.includes(w));
 		});
@@ -69,7 +77,7 @@ HangingPanel {
 		TextField {
 			id: search
 
-			width: parent.width - scope.width - rotate.width - buttons.width - 24
+			width: parent.width - rotate.width - buttons.width - 16
 			height: 38
 			placeholder: "Search wallpapers"
 			onAccepted: root.choose(root.shown[root.current] ?? "")
@@ -78,20 +86,6 @@ HangingPanel {
 			Keys.onDownPressed: grid.moveCurrentIndexDown()
 			Keys.onTabPressed: grid.moveCurrentIndexRight()
 			Keys.onBacktabPressed: grid.moveCurrentIndexLeft()
-		}
-
-		Chip {
-			id: scope
-
-			anchors.verticalCenter: parent.verticalCenter
-			height: 38
-			visible: Wallpaper.themeFiles.length > 0
-			glyph: Icons.g(root.all ? "photo" : "palette")
-			label: root.all ? "All" : (Theme.palette.meta?.name ?? "Theme")
-			onClicked: {
-				root.all = !root.all;
-				search.focusField();
-			}
 		}
 
 		Rectangle {
@@ -197,17 +191,43 @@ HangingPanel {
 	}
 
 	// only what's on screen is loaded
+	// the folders: All, then each family's (the theme's first)
+	Flow {
+		id: chips
+
+		x: header.x
+		y: header.y + header.height + 10
+		width: header.width
+		spacing: 6
+
+		Repeater {
+			model: ["", ...root.folders]
+
+			delegate: Chip {
+				required property string modelData
+
+				label: modelData === "" ? "All" : modelData[0].toUpperCase() + modelData.slice(1)
+				on: root.folder === modelData
+				onClicked: {
+					root.folder = modelData;
+					root.current = 0;
+					search.focusField();
+				}
+			}
+		}
+	}
+
 	GridView {
 		id: grid
 
 		ScrollBoost {}
 
 		x: 10
-		y: header.y + header.height + 10
+		y: chips.y + chips.height + 10
 		width: parent.width - 20
 		height: parent.height - y - 10
 		clip: true
-		cellWidth: width / 3
+		cellWidth: width / 4
 		cellHeight: Math.round(cellWidth * 0.62)
 		model: root.shown
 		currentIndex: root.current

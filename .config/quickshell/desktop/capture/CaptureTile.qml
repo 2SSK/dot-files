@@ -59,7 +59,7 @@ Rectangle {
 			anchors.horizontalCenter: parent.horizontalCenter
 			text: tile.label
 			color: tile.danger ? Theme.primaryText : Theme.fg
-			font.weight: Theme.weight(Font.Medium)
+			font.weight: Font.Medium
 		}
 	}
 
