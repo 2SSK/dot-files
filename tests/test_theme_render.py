@@ -33,7 +33,7 @@ class Contrast(unittest.TestCase):
 
 class Lint(unittest.TestCase):
     def test_shipped_themes_pass(self):
-        self.assertEqual(FAMILIES, ["catppuccin", "gruvbox", "ink", "kanagawa", "retro", "rosepine", "tokyonight", "ubuntu"])
+        self.assertEqual(FAMILIES, ["catppuccin", "gruvbox", "ink", "kanagawa", "rosepine", "tokyonight", "ubuntu"])
         for family in FAMILIES:
             with self.subTest(family=family):
                 self.assertEqual(tr.lint(tr.load(family)), [])
@@ -97,10 +97,10 @@ class Style(unittest.TestCase):
         self.assertEqual(p["style"]["pill"], p["ui"]["fg"])
 
     def test_a_theme_s_fonts_win_over_the_collection(self):
-        p = self.palette("retro", "dark")
-        self.assertEqual(p["fonts"]["mono"], "3270 Nerd Font")
-        self.assertTrue(p["style"]["crt"])
-        self.assertIn("font_family 3270 Nerd Font", (self.state / "kitty.conf").read_text())
+        p = self.palette("ubuntu", "dark")
+        self.assertEqual(p["fonts"]["mono"], "UbuntuMono Nerd Font")
+        self.assertFalse(p["style"]["crt"])
+        self.assertIn("font_family UbuntuMono Nerd Font", (self.state / "kitty.conf").read_text())
 
     def test_shell_json_fonts_win_over_the_collection_not_over_the_theme(self):
         config = Path(os.environ["XDG_CONFIG_HOME"]) / "desktop"
@@ -109,7 +109,7 @@ class Style(unittest.TestCase):
         try:
             f = self.palette("tokyonight", "dark")["fonts"]
             self.assertEqual((f["ui"], f["display"], f["mono"]), ("IBM Plex Sans", "IBM Plex Sans", "IBM Plex Mono"))
-            self.assertEqual(self.palette("retro", "dark")["fonts"]["mono"], "3270 Nerd Font")
+            self.assertEqual(self.palette("ubuntu", "dark")["fonts"]["mono"], "UbuntuMono Nerd Font")
         finally:
             (config / "shell.json").unlink()
 

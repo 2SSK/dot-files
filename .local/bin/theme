@@ -157,12 +157,13 @@ sway_style() {
 	swaymsg -q "$(grep -vE '^(#|$)' "$state/sway-style.conf" | paste -sd';'); [tiling] border pixel $width"
 }
 
-# the theme's own fonts and CRT look in kitty: retro (crt) turns the shaders on, every other theme off;
+# the theme's own fonts and CRT look in kitty: a theme with crt turns the shaders on (desktop retro
+# turns them on and off by hand);
 # a different code font reloads kitty's config (colours alone go over its socket, without a redraw)
 kitty_style() { # <the mono font before the switch>
 	local crt mono
 	read -r crt mono < <(python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); print(str(p["style"]["crt"]).lower(), p["fonts"]["mono"])' "$state/palette.json")
-	if [[ $crt == true ]]; then desktop retro on >/dev/null; else [[ $(desktop retro status 2>/dev/null) != on ]] || desktop retro off >/dev/null; fi
+	[[ $crt != true ]] || desktop retro on >/dev/null # otherwise retro stays as desktop retro set it
 	[[ $mono == "$1" || $crt == true ]] && return 0 # retro on reloads kitty itself
 	local s
 	for s in "${XDG_RUNTIME_DIR:-/run/user/$UID}"/kitty-*; do
@@ -174,7 +175,7 @@ apply() { # <family> <mode>
 	local mode=$2 file link reload mono_before=""
 	[[ -r $state/palette.json ]] && mono_before=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["fonts"]["mono"])' "$state/palette.json" 2>/dev/null)
 	python3 "$lib/theme_render.py" render "$1" "$mode"
-	read -r _ mode < <(current_theme) # a one-mode theme (ink, retro, ubuntu) keeps its own
+	read -r _ mode < <(current_theme) # a one-mode theme (ink, ubuntu) keeps its own
 	while read -r file link reload; do
 		[[ $link == - ]] || link_config "$link" "$file"
 		[[ $reload == - ]] || (eval "$reload") >/dev/null 2>&1 & # in parallel; "not running" is fine

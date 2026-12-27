@@ -38,7 +38,7 @@
         "persist": true
     },
     "fonts": {
-        "collection": "inter",
+        "collection": "geist",
         "mono": "",
         "scale": 1.15,
         "ui": "",

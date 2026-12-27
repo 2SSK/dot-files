@@ -238,7 +238,7 @@ HangingPanel {
 				required property var modelData
 				required property int index
 				readonly property bool emoji: root.mode === "emoji"
-				readonly property var colours: emoji ? ({}) : (modelData[root.themeMode] ?? modelData.dark ?? modelData.light ?? {}) // a one-mode theme (ink, retro, ubuntu) in its own
+				readonly property var colours: emoji ? ({}) : (modelData[root.themeMode] ?? modelData.dark ?? modelData.light ?? {}) // a one-mode theme (ink light, ubuntu dark) in its own
 				readonly property bool applied: !emoji && modelData.family === root.family
 
 				width: grid.cellWidth

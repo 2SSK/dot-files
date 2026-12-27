@@ -90,7 +90,7 @@ signals() { cat "$BATS_TEST_TMPDIR/signals"; }
 	run "$THEME" list
 	[ "$status" -eq 0 ]
 	[[ $output == *"* catppuccin"* ]]
-	[[ $output == *"  gruvbox"* && $output == *"  ink"* && $output == *"  retro"* && $output == *"  ubuntu"* && $output == *"  tokyonight"* ]]
+	[[ $output == *"  gruvbox"* && $output == *"  ink"* && $output == *"  ubuntu"* && $output == *"  tokyonight"* ]]
 }
 
 @test "list --json gives each family's name and its dark and light colours" {
@@ -103,7 +103,7 @@ cat = next(t for t in themes if t["family"] == "catppuccin")
 assert cat["name"] == "Catppuccin", cat
 assert cat["dark"]["bg"] == "#1e1e2e" and cat["dark"]["primary"] == "#89b4fa", cat
 assert cat["light"]["bg"].startswith("#"), cat
-assert {t["family"] for t in themes} == {"catppuccin", "gruvbox", "ink", "kanagawa", "retro", "rosepine", "tokyonight", "ubuntu"}, themes
+assert {t["family"] for t in themes} == {"catppuccin", "gruvbox", "ink", "kanagawa", "rosepine", "tokyonight", "ubuntu"}, themes
 ' "$output"
 }
 
@@ -326,6 +326,7 @@ import json, sys
 s = sys.argv[1]
 c = json.load(open(s + "/vscodium/colors.json"))
 assert c["editor.fontFamily"].startswith("GeistMono Nerd Font") and c["terminal.integrated.fontFamily"] == "GeistMono Nerd Font", c
+assert c["workbench.experimental.fontFamily"] == "Geist", c  # the interface (file explorer, tabs...) too
 p = json.load(open(s + "/palette.json"))["fonts"]
 assert {k: p[k] for k in ("collection", "ui", "display", "mono")} == {"collection": "geist", "ui": "Geist", "display": "Geist", "mono": "GeistMono Nerd Font"}, p
 assert p["all"]["inter"]["display"] == "Inter Display" and set(p["all"]) == {"inter", "geist", "iosevka", "ubuntu", "3270"}, p["all"]
