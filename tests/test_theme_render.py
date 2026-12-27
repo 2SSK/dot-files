@@ -33,7 +33,7 @@ class Contrast(unittest.TestCase):
 
 class Lint(unittest.TestCase):
     def test_shipped_themes_pass(self):
-        self.assertEqual(FAMILIES, ["catppuccin", "gruvbox", "ink", "kanagawa", "retro", "tokyonight", "ubuntu"])
+        self.assertEqual(FAMILIES, ["catppuccin", "gruvbox", "ink", "kanagawa", "retro", "rosepine", "tokyonight", "ubuntu"])
         for family in FAMILIES:
             with self.subTest(family=family):
                 self.assertEqual(tr.lint(tr.load(family)), [])

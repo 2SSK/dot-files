@@ -12,12 +12,12 @@
         "left": [
             "menu",
             "notifications",
-            "scratchpad"
+            "scratchpad",
+            "stats"
         ],
         "opacity": 0.85,
         "position": "top",
         "right": [
-            "stats",
             "tray",
             "battery",
             "clock"
@@ -38,8 +38,10 @@
         "persist": true
     },
     "fonts": {
-        "collection": "geist",
+        "collection": "inter",
+        "mono": "",
         "scale": 1.15,
+        "ui": "",
         "weight": 500
     },
     "idle": {

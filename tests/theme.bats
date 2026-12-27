@@ -14,7 +14,7 @@ setup() {
 	# shellcheck disable=SC2016 # expands when the fake runs
 	printf '#!/bin/sh\n[ "$*" = "-x herdr" ]\n' >"$BATS_TEST_TMPDIR/bin/pgrep"
 	chmod +x "$BATS_TEST_TMPDIR/bin/pgrep"
-	for tool in pkill xrdb tmux i3-msg kitten herdr; do # fakes record their arguments instead of touching the real session
+	for tool in pkill xrdb tmux i3-msg kitten herdr swaymsg desktop; do # fakes record their arguments instead of touching the real session
 		printf '#!/bin/sh\necho "%s $*" >>"%s"\n' "$tool" "$BATS_TEST_TMPDIR/signals" >"$BATS_TEST_TMPDIR/bin/$tool"
 		chmod +x "$BATS_TEST_TMPDIR/bin/$tool"
 	done
@@ -24,7 +24,7 @@ setup() {
 		"$BATS_TEST_TMPDIR/signals" >"$BATS_TEST_TMPDIR/bin/gsettings"
 	chmod +x "$BATS_TEST_TMPDIR/bin/gsettings"
 	export PATH="$BATS_TEST_TMPDIR/bin:$PATH"
-	unset DISPLAY XDG_CONFIG_HOME
+	unset DISPLAY XDG_CONFIG_HOME SWAYSOCK WAYLAND_DISPLAY # never the live sway: its colours, corners, shadows
 	export XDG_RUNTIME_DIR="$BATS_TEST_TMPDIR/run"
 	mkdir -p "$XDG_RUNTIME_DIR"
 }
@@ -103,7 +103,7 @@ cat = next(t for t in themes if t["family"] == "catppuccin")
 assert cat["name"] == "Catppuccin", cat
 assert cat["dark"]["bg"] == "#1e1e2e" and cat["dark"]["primary"] == "#89b4fa", cat
 assert cat["light"]["bg"].startswith("#"), cat
-assert {t["family"] for t in themes} == {"catppuccin", "gruvbox", "ink", "kanagawa", "retro", "tokyonight", "ubuntu"}, themes
+assert {t["family"] for t in themes} == {"catppuccin", "gruvbox", "ink", "kanagawa", "retro", "rosepine", "tokyonight", "ubuntu"}, themes
 ' "$output"
 }
 
@@ -331,7 +331,9 @@ assert {k: p[k] for k in ("collection", "ui", "display", "mono")} == {"collectio
 assert p["all"]["inter"]["display"] == "Inter Display" and set(p["all"]) == {"inter", "geist", "iosevka", "ubuntu", "3270"}, p["all"]
 ' "$STATE"
 	# fontconfig: what browsers and anything asking for sans-serif or monospace get, linked into place
-	[ "$(readlink "$XDG_CONFIG_HOME/fontconfig/fonts.conf")" = "$STATE/fontconfig.conf" ]
+	# one fixed file, not the per-render folder: a new path or mtime makes every app rescan its fonts
+	[ "$(readlink "$XDG_CONFIG_HOME/fontconfig/fonts.conf")" = "$XDG_STATE_HOME/desktop/fontconfig.conf" ]
+	cmp -s "$STATE/fontconfig.conf" "$XDG_STATE_HOME/desktop/fontconfig.conf"
 	grep -q '<family>sans-serif</family>' "$STATE/fontconfig.conf"
 	python3 -c '
 import sys, xml.etree.ElementTree as E
@@ -361,4 +363,14 @@ assert "JetBrainsMono Nerd Font" in alias["monospace"], "icons fall back to the 
 	"$THEME" set catppuccin --mode dark
 	grep -qx 'font_family GeistMono Nerd Font' "$STATE/kitty.conf"
 	grep -qx 'gtk-font-name=Geist 11' "$STATE/gtk-settings.ini"
+}
+
+@test "fontconfig: a switch that keeps the fonts leaves fonts.conf untouched (no font rescan in every app)" {
+	"$THEME" set tokyonight --mode dark
+	conf="$XDG_STATE_HOME/desktop/fontconfig.conf"
+	before=$(stat -c %Y.%i "$conf")
+	sleep 1.1
+	"$THEME" set gruvbox --mode light
+	[ "$(stat -c %Y.%i "$conf")" = "$before" ]
+	! grep -q "gruvbox\|tokyonight" "$conf" # no theme in it: only the fonts change it
 }

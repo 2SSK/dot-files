@@ -57,7 +57,7 @@ firefox-userChrome.css -            firefox
 yazi-flavor.toml yazi/flavors/desktop.yazi/flavor.toml -
 silicon.tmTheme  yazi/flavors/desktop.yazi/tmtheme.xml -
 yazi-theme.toml  yazi/theme.toml    -
-fontconfig.conf  fontconfig/fonts.conf -
+fontconfig.conf  -                  fontconfig_stable
 herdr.toml       herdr/config.toml  pgrep -x herdr >/dev/null && herdr server reload-config
 palette.json     -                  pgrep -u "$UID" -x emacs >/dev/null && emacsclient -e '(desktop-theme-apply)'
 vscodium/colors.json -              desktop vscodium
@@ -133,6 +133,21 @@ sddm() { # the login screen's colours, in the folder packages/system.sh sddm sha
 	install -m 644 "$state/sddm-theme.conf" "$dir/.theme.conf.new" && mv "$dir/.theme.conf.new" "$dir/theme.conf"
 }
 
+# fontconfig reads one fixed file, rewritten only when the fonts change: a link into the per-render
+# folder gave it a new file on every switch, and every app (the shell most of all) rescanned all its
+# fonts, which held a switch up for 15 s
+fontconfig_stable() {
+	local stable="${XDG_STATE_HOME:-$HOME/.local/state}/desktop/fontconfig.conf"
+	local dest="${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig/fonts.conf"
+	cmp -s "$state/fontconfig.conf" "$stable" || { cp "$state/fontconfig.conf" "$stable.new" && mv "$stable.new" "$stable"; }
+	[[ -L $dest && $(readlink "$dest") == "$stable" ]] && return 0
+	if [[ -e $dest && ! -L $dest ]]; then # someone else's file: kept aside, as link_config does
+		local backup="${XDG_STATE_HOME:-$HOME/.local/state}/desktop/backup/theme"
+		mkdir -p "$backup/fontconfig" && mv "$dest" "$backup/fontconfig/fonts.conf.$(date +%Y%m%d-%H%M%S)"
+	fi
+	mkdir -p "${dest%/*}" && ln -sfn "$stable" "$dest"
+}
+
 # SwayFX: the theme's corners and shadows live, its border on new windows and on the tiled ones there
 # (never on floating or scratchpad ones: commands on a hidden scratchpad container crashed SwayFX)
 sway_style() {
@@ -166,6 +181,8 @@ apply() { # <family> <mode>
 	done < <(consumers)
 	wait
 	kitty_style "$mono_before" >/dev/null 2>&1 || true
+	# the wallpaper from the theme's own folder, fading in behind (not waited for)
+	(desktop wallpaper follow >/dev/null 2>&1 &)
 	log_info theme family="$1" mode="$mode"
 }
 

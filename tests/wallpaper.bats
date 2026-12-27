@@ -263,3 +263,26 @@ with open(sys.argv[2], "a") as out:
 	"$WALL" thumbs "$BATS_TEST_TMPDIR/pics/a.jpg"
 	[ "$(grep -c '^magick' "$CALLS")" -eq 2 ]
 }
+
+@test "follow: after a theme switch, one from the new theme's folder; already from it, left alone" {
+	next_boot_fakes
+	mkdir -p "$BATS_TEST_TMPDIR/pics/kanagawa" "$XDG_STATE_HOME/desktop/theme"
+	echo x >"$BATS_TEST_TMPDIR/pics/kanagawa/x.png"
+	printf 'family=kanagawa\nmode=dark\n' >"$XDG_STATE_HOME/desktop/theme/current"
+	run "$WALL" follow
+	[ "$status" -eq 0 ]
+	[ "$(readlink "$XDG_STATE_HOME/desktop/wallpaper")" = "$BATS_TEST_TMPDIR/pics/kanagawa/x.png" ]
+	: >"$CALLS"
+	run "$WALL" follow # already the theme's
+	[ "$(readlink "$XDG_STATE_HOME/desktop/wallpaper")" = "$BATS_TEST_TMPDIR/pics/kanagawa/x.png" ]
+	[ ! -s "$CALLS" ]
+}
+
+@test "follow: a theme without a folder keeps the wallpaper" {
+	next_boot_fakes
+	mkdir -p "$XDG_STATE_HOME/desktop/theme"
+	printf 'family=retro\nmode=dark\n' >"$XDG_STATE_HOME/desktop/theme/current"
+	run "$WALL" follow
+	[ "$status" -eq 0 ]
+	[ "$(readlink "$XDG_STATE_HOME/desktop/wallpaper")" = "$BATS_TEST_TMPDIR/pics/a.jpg" ]
+}

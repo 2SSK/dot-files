@@ -36,8 +36,8 @@ STYLE = {"bar": "bg", "pill": "primary", "on_pill": "on_primary", "bar_weight": 
          "radii": [8, 5, 2], "frame_width": 12, "frame_radius": 18, "border_width": 2, "window_radius": 10,
          "shadow": "soft", "crt": False}
 SHADOWS = {  # SwayFX's shadow settings by kind
-    "soft": "shadows enable\nshadow_blur_radius 44\nshadow_offset 0 16\nshadow_color #00000070\n"
-            "shadow_inactive_color #0000002e",
+    "soft": "shadows enable\nshadow_blur_radius 30\nshadow_offset 0 10\nshadow_color #00000059\n"
+            "shadow_inactive_color #00000026",  # a fine drop, lighter under the windows not in focus
     "hard": "shadows enable\nshadow_blur_radius 1\nshadow_offset 4 4\nshadow_color #000000ff\n"
             "shadow_inactive_color #000000aa",
     "none": "shadows disable",

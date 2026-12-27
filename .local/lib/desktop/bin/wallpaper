@@ -10,6 +10,8 @@
 #   desktop wallpaper live off|pause|resume   stop and forget it / pause it (the lock) / play on
 #   desktop wallpaper thumbs <file>...  a small picture of each (a video's frame), for the picker,
 #                                   made once per file and version: "file<TAB>jpg" as each is ready
+#   desktop wallpaper follow        after a theme switch: one from the theme's own folder
+#                                   (~/Wallpaper-Bank/<family>/) unless the wallpaper is from it already
 #   desktop wallpaper next-boot     while shutting down, with wallpaper.rotate "boot": pick the next
 #                                   boot's, so the login screen and the desktop start on it (a user
 #                                   service runs it as the session stops; a logout keeps the old one)
@@ -157,8 +159,20 @@ next_boot() {
 	return 0
 }
 
+follow() {
+	local family current pool=() file
+	read -r family _ < <(current_theme)
+	current="$(current_wallpaper)"
+	[[ $(basename "$(dirname "$current")") == "$family" ]] && return 0
+	mapfile -t all < <(images)
+	for file in "${all[@]}"; do [[ $(basename "$(dirname "$file")") == "$family" ]] && pool+=("$file"); done
+	((${#pool[@]})) || return 0 # no folder for this theme: the wallpaper stays
+	exec "$0" set "$(printf '%s\n' "${pool[@]}" | shuf -n 1)"
+}
+
 case ${1:-} in
 screens) screens ;;
+follow) follow ;;
 next-boot) next_boot ;;
 set)
 	[[ -f ${2:-} ]] || { echo "desktop wallpaper: not an image: ${2:-}" >&2 && exit 2; }

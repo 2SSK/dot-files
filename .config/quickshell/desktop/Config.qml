@@ -63,11 +63,11 @@ Singleton {
 				property string position: "top" // top, bottom, left or right
 				property int size: 44
 				property real opacity: 0.85
-				// as OgloTheNerd's bar: the menu (distro logo), notifications and the scratchpad on the
-				// left, the workspaces in the middle, the system and the clock on the right
-				property var left: ["menu", "notifications", "scratchpad"]
+				// as OgloTheNerd's bar, balanced: the menu (distro logo), notifications, the scratchpad and
+				// the system on the left, the workspaces in the middle, the tray, battery and clock right
+				property var left: ["menu", "notifications", "scratchpad", "stats"]
 				property var center: ["workspaces"]
-				property var right: ["stats", "tray", "battery", "clock"]
+				property var right: ["tray", "battery", "clock"]
 			}
 			property JsonObject fonts: JsonObject {
 				property real scale: 1.15 // the shell's text against its base sizes

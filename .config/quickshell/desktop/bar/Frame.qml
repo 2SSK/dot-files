@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import qs
@@ -29,7 +30,7 @@ PanelWindow {
 	anchors.bottom: true
 	anchors.left: true
 	anchors.right: true
-	exclusionMode: ExclusionMode.Ignore // the windows' gaps already leave it room
+	exclusionMode: ExclusionMode.Ignore // the strips below reserve its room
 	WlrLayershell.layer: WlrLayer.Bottom // above the wallpaper, under the windows
 	// its own namespace, so SwayFX doesn't blur behind it: in the shell's ("quickshell", blurred for the
 	// bar) the whole screen's wallpaper came out blurred through the frame's clear middle
@@ -37,10 +38,13 @@ PanelWindow {
 	color: "transparent"
 	mask: Region {} // clicks go through to what's below
 
+	// the frame itself, drawn once per change on the CPU: only a fill and a cut-out (a blurred shadow
+	// drawn here too took seconds a paint and froze the shell on every theme switch)
 	Canvas {
 		id: canvas
 
 		anchors.fill: parent
+		visible: false // shown through the effect below
 		onPaint: {
 			const ctx = getContext("2d");
 			ctx.reset();
@@ -62,21 +66,56 @@ PanelWindow {
 			ctx.fill();
 			// the frame's shadow, falling inwards onto the wallpaper as a raised bezel's would: the frame
 			// drawn again with a blur, clipped to the screen inside, so only its shadow lands there
-			ctx.globalCompositeOperation = "source-over";
-			ctx.save();
-			ctx.beginPath();
-			hole();
-			ctx.clip();
-			ctx.shadowColor = root.shadow;
-			ctx.shadowBlur = 28;
-			ctx.fillStyle = root.tint;
-			ctx.fillRule = Qt.OddEvenFill;
-			ctx.beginPath();
-			ctx.rect(-60, -60, width + 120, height + 120);
-			hole();
-			ctx.fill();
-			ctx.restore();
 		}
+	}
+
+	// its shadow, on the GPU: falling inwards onto the wallpaper as a raised bezel's would
+	MultiEffect {
+		anchors.fill: parent
+		source: canvas
+		shadowEnabled: true
+		shadowColor: root.shadow
+		shadowBlur: 0.7
+		blurMax: 32
+		shadowHorizontalOffset: 0
+		shadowVerticalOffset: 0
+	}
+
+	// The frame's room, kept from the windows as the bar keeps its own: a clear strip along each edge
+	// without the bar, as wide as the band, so sway lays windows out inside the frame and its gaps
+	// come out even on every side (as OgloTheNerd's frame reserves it)
+	component Strip: PanelWindow {
+		required property string edge
+
+		screen: root.modelData
+		visible: Config.position !== edge
+		anchors.top: edge !== "bottom"
+		anchors.bottom: edge !== "top"
+		anchors.left: edge !== "right"
+		anchors.right: edge !== "left"
+		implicitWidth: root.band
+		implicitHeight: root.band
+		exclusiveZone: root.band
+		WlrLayershell.layer: WlrLayer.Bottom
+		WlrLayershell.namespace: "desktop-frame"
+		color: "transparent"
+		mask: Region {}
+	}
+
+	Strip {
+		edge: "top"
+	}
+
+	Strip {
+		edge: "bottom"
+	}
+
+	Strip {
+		edge: "left"
+	}
+
+	Strip {
+		edge: "right"
 	}
 
 	onTintChanged: canvas.requestPaint()
