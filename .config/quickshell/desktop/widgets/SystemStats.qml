@@ -37,7 +37,8 @@ Line {
 	Repeater {
 		model: [
 			{ glyph: "cpu", value: Math.round(Stats.cpu * 100) + "%", level: root.level(Stats.cpu, 0.5, 0.8) },
-			{ glyph: "device-sd-card", value: Math.round(Stats.mem * 100) + "%", level: root.level(Stats.mem, 0.7, 0.85) },
+			// a RAM stick: Tabler has none, so Nerd Font's (nf-fa-memory), in the bar's Nerd Font
+			{ nerd: "\uefc5", value: Math.round(Stats.mem * 100) + "%", level: root.level(Stats.mem, 0.7, 0.85) },
 			...(Stats.tempHot ? [{ glyph: "flame", value: Math.round(Stats.temp) + "°C", level: "alert" }] : [])
 		]
 
@@ -74,7 +75,8 @@ Line {
 
 				// the icon as the number: the text colour, the level's colour only when it's up
 				Glyph {
-					glyph: Icons.g(chip.modelData.glyph)
+					glyph: chip.modelData.nerd ?? Icons.g(chip.modelData.glyph)
+					font.family: chip.modelData.nerd ? Theme.fontMono : Icons.family
 					color: reading.tint
 					font.pixelSize: Theme.barIconSize - 2
 				}

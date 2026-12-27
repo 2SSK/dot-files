@@ -102,8 +102,8 @@ Singleton {
 		return Math.round(size * textScale);
 	}
 	readonly property int fontSize: Math.round(Config.bar.size * 0.4) // 16 px at a 40 px bar
-	// the bar's own text and icons (14 px at a 36 px bar)
-	readonly property int barFontSize: Math.round(Config.bar.size * 0.39)
+	// the bar's own text and icons (15 px at a 44 px bar)
+	readonly property int barFontSize: Math.round(Config.bar.size * 0.35)
 	// the bar's chips: level 1, a shade more (level 2) under the pointer
 	readonly property color chip: surface
 	readonly property color chipHover: overlay
