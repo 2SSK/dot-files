@@ -13,7 +13,7 @@ PanelWindow {
 
 	required property ShellScreen modelData
 	readonly property int band: Theme.frameWidth // the frame's width along the sides without the bar (12)
-	readonly property int radius: Theme.radiusPanel
+	readonly property int radius: Theme.frameRadius // concentric with the windows' corners
 	// how far in the rounded screen starts from each edge: the bar's edge as deep as the bar (while it
 	// shows), the others the band
 	readonly property int barInset: Panel.barShown ? Config.bar.size : band

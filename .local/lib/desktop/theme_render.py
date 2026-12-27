@@ -33,7 +33,8 @@ ANSI = tuple(f"c{i}" for i in range(16))
 # a theme's [style]: the shape of the shell, sway and kitty. Colours may name a ui role ("surface")
 # or be hex; fonts left out come from the font collection.
 STYLE = {"bar": "bg", "pill": "primary", "on_pill": "on_primary", "bar_weight": 800, "font_scale": 1.0,
-         "radii": [8, 5, 2], "frame_width": 12, "frame_radius": 18, "border_width": 2, "window_radius": 10,
+         "radii": [8, 5, 2], "frame_width": 12, "panel_radius": 18, "border_width": 2, "window_radius": 10,
+         "gap_inner": 12, "gap_outer": 6,
          "shadow": "soft", "crt": False}
 SHADOWS = {  # SwayFX's shadow settings by kind
     "soft": "shadows enable\nshadow_blur_radius 30\nshadow_offset 0 10\nshadow_color #00000059\n"
@@ -101,6 +102,8 @@ def style(theme, mode):
     st = {**STYLE, **theme.get("style", {})}
     for key in ("bar", "pill", "on_pill"):
         st[key] = ui.get(st[key], st[key])
+    # the frame's inner corner runs parallel to the windows' inside it: their corner plus the gap
+    st.setdefault("frame_radius", st["window_radius"] + st["gap_inner"] + st["gap_outer"])
     return st
 
 
@@ -166,7 +169,7 @@ def variables(theme, family, mode, state):
     }
     st = style(theme, mode)
     values.update({"border_width": st["border_width"], "window_radius": st["window_radius"],
-                   "shadows": SHADOWS[st["shadow"]]})
+                   "gap_inner": st["gap_inner"], "gap_outer": st["gap_outer"], "shadows": SHADOWS[st["shadow"]]})
     for m in MODES:
         own = m if m in theme else mode  # a one-mode theme fills the other mode's names with its own
         for key, colour in {**theme[own]["ui"], **theme[own]["ansi"]}.items():

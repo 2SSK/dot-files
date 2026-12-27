@@ -105,6 +105,18 @@ off() {
 pack() { # <name>
 	local name=${1:-}
 	[[ $name =~ ^[a-z0-9-]+$ ]] || { echo "usage: desktop thock pack <name> (one of mechsim's: cherrymx-blue-pbt, holy-pandas, ...)" >&2 && return 2; }
+	if [[ ! -d $packs/$name ]]; then # a near name (cherry-brown-abs): the one pack here with all its words
+		local fits=() dir word ok
+		for dir in "$packs"/*/; do
+			dir=${dir%/} ok=1
+			for word in ${name//-/ }; do [[ ${dir##*/} == *"$word"* ]] || ok=0; done
+			((ok)) && fits+=("${dir##*/}")
+		done
+		if ((${#fits[@]} == 1)); then
+			echo "thock: $name is ${fits[0]} here"
+			name=${fits[0]}
+		fi
+	fi
 	if [[ -d $packs/$name ]]; then # already here (Klack's own, or fetched before): pick it, no download
 		mkdir -p "${chosen%/*}" && echo "$name" >"$chosen"
 		if running; then off >/dev/null && on "$name"; else echo "thock: $name picked (thock turns it on)"; fi

@@ -131,3 +131,13 @@ keyboard() { touch "$DESKTOP_INPUT_BY_PATH/$1"; }
 	[ "$status" -eq 1 ]
 	[[ $output == *"gh auth login"* ]]
 }
+
+@test "pack: a near name (cherry-brown-abs) picks the one pack it fits (cherrymx-brown-abs), no download" {
+	mkdir -p "$XDG_DATA_HOME/klack/cherrymx-brown-abs" "$XDG_DATA_HOME/klack/cherrymx-blue-pbt"
+	printf '#!/bin/sh\necho "curl $*" >>"$CALLS"\nexit 22\n' >"$BATS_TEST_TMPDIR/bin/curl" && chmod +x "$BATS_TEST_TMPDIR/bin/curl"
+	run "$THOCK" pack cherry-brown-abs
+	[ "$status" -eq 0 ]
+	[[ $output == *"cherrymx-brown-abs"* ]]
+	! grep -q "^curl" "$CALLS" 2>/dev/null
+	[ "$(cat "$XDG_STATE_HOME/desktop/thock-pack")" = cherrymx-brown-abs ]
+}

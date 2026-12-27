@@ -91,8 +91,10 @@ Singleton {
 	readonly property int radiusCard: radii[0] // cards, chips, tiles, rows
 	readonly property int radiusSmall: radii[1] // buttons, fields, controls inside a card
 	readonly property int radiusTiny: radii[2] // marks inside a control: a segment, a progress fill
-	readonly property int radiusPanel: style.frame_radius ?? 18 // the panels, the frame's inner corner
+	readonly property int radiusPanel: style.panel_radius ?? 18 // the panels
 	readonly property int frameWidth: style.frame_width ?? 12
+	// the frame's inner corner: the windows' corner plus the gap to them, so the two curves run parallel
+	readonly property int frameRadius: style.frame_radius ?? 28
 
 	readonly property int textCaption: px(12)
 	readonly property int textLabel: px(13)

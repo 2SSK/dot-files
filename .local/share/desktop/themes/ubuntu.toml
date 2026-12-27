@@ -14,7 +14,6 @@ font_display = "Ubuntu"
 font_mono = "UbuntuMono Nerd Font"
 bar_weight = 500
 radii = [12, 8, 4]
-frame_radius = 20
 window_radius = 12
 
 [dark.ui]

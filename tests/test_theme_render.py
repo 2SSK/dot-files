@@ -87,7 +87,7 @@ class Style(unittest.TestCase):
         p = self.palette("tokyonight", "dark")
         st, ui = p["style"], p["ui"]
         self.assertEqual(st["radii"], [8, 5, 2])
-        self.assertEqual((st["frame_width"], st["frame_radius"]), (12, 18))
+        self.assertEqual((st["frame_width"], st["panel_radius"], st["gap_inner"], st["gap_outer"]), (12, 18, 12, 6))
         self.assertEqual((st["pill"], st["on_pill"], st["bar"]), (ui["primary"], ui["on_primary"], ui["bg"]))
         self.assertEqual((st["border_width"], st["window_radius"], st["shadow"], st["crt"]), (2, 10, "soft", False))
 
@@ -122,6 +122,15 @@ class Style(unittest.TestCase):
             self.assertIn("shaders cursor-trail-motion-blur", text, name)
             self.assertNotIn("cursor-trail-particles", text, name)
         self.assertIn("var float WARP = 0.18", (state / "kitty-retro.pipeline").read_text())  # retro as it is
+
+    def test_the_frame_s_corner_runs_parallel_to_the_windows(self):
+        # the frame's inner corner = a window's corner + the gap between them, so the curves are concentric
+        for family in ("tokyonight", "ink", "ubuntu"):
+            st = self.palette(family, tr.modes_of(tr.load(family))[0])["style"]
+            self.assertEqual(st["frame_radius"], st["window_radius"] + st["gap_inner"] + st["gap_outer"], family)
+        conf = (self.state / "sway-style.conf").read_text()
+        self.assertIn("gaps inner 12", conf)
+        self.assertIn("gaps outer 6", conf)
 
     def test_sway_follows_the_style(self):
         tr.render("ubuntu", "dark", self.state)

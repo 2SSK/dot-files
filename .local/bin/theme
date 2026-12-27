@@ -154,7 +154,8 @@ sway_style() {
 	[[ -n ${SWAYSOCK:-} ]] && grep -qi swayfx < <(sway --version 2>/dev/null) || return 0 # its IPC reply is just a number
 	local width
 	width=$(awk '/^default_border pixel/ {print $3}' "$state/sway-style.conf")
-	swaymsg -q "$(grep -vE '^(#|$)' "$state/sway-style.conf" | paste -sd';'); [tiling] border pixel $width"
+	# (gaps: config syntax, read at sway's start and reload; the same in every theme)
+	swaymsg -q "$(grep -vE '^(#|$|gaps )' "$state/sway-style.conf" | paste -sd';'); [tiling] border pixel $width"
 }
 
 # the theme's own fonts and CRT look in kitty: a theme with crt turns the shaders on (desktop retro
