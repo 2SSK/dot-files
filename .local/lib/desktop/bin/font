@@ -8,6 +8,10 @@
 #   desktop font set <name>    choose it: refused when one of its fonts isn't installed; then the
 #                              current theme is rendered again and kitty reads its config again
 #                              (open foot and st windows keep their font, new ones get it)
+#   desktop font families [mono]   every installed family (or the monospaced ones), sorted
+#   desktop font ui <family>|-     any installed family for the interface (headings too), over the
+#   desktop font mono <family>|-   collection's; mono only a monospaced one; - back to the collection's.
+#                              A theme with fonts of its own (retro, ubuntu) keeps them.
 set -euo pipefail
 
 here="$(dirname "$(readlink -f "$0")")"
@@ -15,7 +19,7 @@ collections="$here/../../../share/desktop/fonts.toml"
 config="${XDG_CONFIG_HOME:-$HOME/.config}/desktop/shell.json"
 
 usage() {
-	echo "usage: desktop font list | current | set <collection>" >&2
+	echo "usage: desktop font list | current | set <collection> | families [mono] | ui <family>|- | mono <family>|-" >&2
 	exit 2
 }
 
@@ -50,17 +54,39 @@ elif what == "missing":
     if gone:
         print(f"desktop font: {', '.join(gone)} not installed; install {known[name]['packages']}", file=sys.stderr)
         sys.exit(1)
-elif what == "save":  # as the shell writes it: four spaces, keys in order, the rest kept
-    settings.setdefault("fonts", {})["collection"] = args[0]
-    os.makedirs(os.path.dirname(config), exist_ok=True)
-    tmp = config + ".font"
+elif what == "families":
+    print("\n".join(sorted(installed - {""}, key=str.casefold)))
+elif what == "pick":  # ui|mono <family>|-: refused unless installed (mono: monospaced)
+    role, family = args
+    if family != "-" and family not in installed:
+        print(f"desktop font: {family} isn't installed" + (" as a monospaced font" if role == "mono" else ""), file=sys.stderr)
+        sys.exit(1)
+if what in ("save", "pick"):  # as the shell writes it: four spaces, keys in order, the rest kept
+    fonts = settings.setdefault("fonts", {})
+    if what == "save":
+        fonts["collection"] = args[0]
+    elif args[1] == "-":
+        fonts.pop(args[0], None)
+    else:
+        fonts[args[0]] = args[1]
+    # written beside the real file and swapped in: a stowed shell.json is a link into the repo, which
+    # may be on another disk (the VM's shared folder), where a rename from here can't reach
+    target = os.path.realpath(config)
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    tmp = target + ".font"
     with open(tmp, "w") as f:
         json.dump(settings, f, indent=4, sort_keys=True)
         f.write("\n")
-    os.replace(tmp, os.path.realpath(config) if os.path.islink(config) else config)
+    os.replace(tmp, target)
 PY
 
-py() { FONTS_INSTALLED="$(fc-list : family)" python3 -I -c "$program" "$collections" "$config" "$@"; }
+py() { FONTS_INSTALLED="${fonts_installed-$(fc-list : family)}" python3 -I -c "$program" "$collections" "$config" "$@"; }
+
+rerender() { # the fonts are part of the render: every app's config again
+	read -r family mode < <(theme current)
+	theme set "$family" --mode "$mode"
+	pkill -USR1 -x kitty || true # kitty reads its config again: the new font in open windows
+}
 
 case ${1:-} in
 list) py list ;;
@@ -69,9 +95,15 @@ set)
 	[[ -n ${2:-} ]] || usage
 	py missing "$2"
 	py save "$2"
-	read -r family mode < <(theme current)
-	theme set "$family" --mode "$mode" # the fonts are part of the render: every app's config again
-	pkill -USR1 -x kitty || true       # kitty reads its config again: the new font in open windows
+	rerender
+	;;
+families)
+	if [[ ${2:-} == mono ]]; then fonts_installed="$(fc-list :spacing=mono family)" py families; else py families; fi
+	;;
+ui | mono)
+	[[ -n ${2:-} ]] || usage
+	if [[ $1 == mono ]]; then fonts_installed="$(fc-list :spacing=mono family)" py pick mono "$2"; else py pick ui "$2"; fi
+	rerender
 	;;
 *) usage ;;
 esac

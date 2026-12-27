@@ -20,8 +20,8 @@ Item {
 	property string query: ""
 	readonly property var shown: Notes.sorted.filter(n => !query || [n.title, n.body, ...(n.items ?? []).map(i => i.text)].join("\n").toLowerCase().includes(query.toLowerCase()))
 
-	readonly property bool fill: true // the whole height of the control center (ControlCenter)
-	implicitHeight: 540 // the least it needs
+	readonly property string fill: "home" // as tall as Home, as every page is (ControlCenter)
+	implicitHeight: 320 // the least it needs: under Home's height, so the page never scrolls as a whole (its list and editor scroll inside)
 
 	Column {
 		id: side

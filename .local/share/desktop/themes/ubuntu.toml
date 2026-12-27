@@ -1,0 +1,54 @@
+# Ubuntu: dark only. Yaru's orange and aubergines (github.com/ubuntu/yaru), the terminal's #300a24,
+# Tango's bright colours (the plain ones are too dark on aubergine); in the Ubuntu fonts.
+
+[meta]
+family = "ubuntu"
+name = "Ubuntu"
+source = "https://github.com/ubuntu/yaru, Ubuntu's terminal profile"
+license = "CC-BY-SA-4.0"
+
+[style]
+bar = "bg_alt"
+font_ui = "Ubuntu"
+font_display = "Ubuntu"
+font_mono = "UbuntuMono Nerd Font"
+bar_weight = 500
+radii = [12, 8, 4]
+frame_radius = 20
+window_radius = 12
+
+[dark.ui]
+bg = "#300a24"
+bg_alt = "#2c001e"
+surface = "#3d1230"
+overlay = "#5e2750"
+fg = "#eeeeec"
+fg_muted = "#aea79f"
+primary = "#e95420"
+on_primary = "#ffffff"
+secondary = "#c88fc4"
+accent = "#e95420"
+success = "#8ae234"
+warning = "#f5c211"
+error = "#f66151"
+border = "#5e2750"
+border_active = "#e95420"
+selection = "#5e2750"
+
+[dark.ansi]
+c0 = "#555753"
+c1 = "#f66151"
+c2 = "#8ae234"
+c3 = "#fce94f"
+c4 = "#729fcf"
+c5 = "#c88fc4"
+c6 = "#34e2e2"
+c7 = "#d3d7cf"
+c8 = "#7e8087"
+c9 = "#ff7b6b"
+c10 = "#a3f35c"
+c11 = "#fff27a"
+c12 = "#8cb7e8"
+c13 = "#dba6d7"
+c14 = "#6ff0f0"
+c15 = "#eeeeec"

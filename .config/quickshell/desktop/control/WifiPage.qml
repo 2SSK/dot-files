@@ -15,6 +15,8 @@ import qs.widgets
 Column {
 	id: root
 
+	readonly property string fill: "home" // as tall as Home, as every page is (ControlCenter)
+
 	readonly property string title: "Wi-Fi"
 	readonly property var actions: [
 		{ glyph: Icons.g("refresh"), on: scanning, act: () => rescan(), show: Connectivity.wifi },

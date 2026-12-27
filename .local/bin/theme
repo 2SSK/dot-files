@@ -38,6 +38,7 @@ pgterm.toml      -                  pkill -USR1 -x pgterm
 tmux.conf        -                  tmux info && tmux source-file "${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf"
 i3.conf          -                  if [[ -n ${SWAYSOCK:-} ]]; then swaymsg -q "$(grep -E '^(client\.|font )' "$state/i3.conf" | paste -sd';')"; else i3-msg -t get_version && i3-msg -q reload; fi
 picom.conf       -                  -
+sway-style.conf  -                  sway_style
 polybar.ini      polybar/theme.ini  pgrep -u "$UID" -x polybar && polybar-msg cmd restart
 rofi.rasi        rofi/theme.rasi    -
 dunst.conf       dunst/dunstrc.d/90-theme.conf pgrep -u "$UID" -x dunst && dunstctl reload
@@ -80,7 +81,7 @@ link_config() { # <path under ~/.config> <rendered file>: apps that only read a 
 gtk_settings() { # what GTK on Wayland and libadwaita read (GTK on X11 reads xsettingsd), the font
 	# collection's fonts too; the cursor, which no theme changes, setup.sh sets once
 	local schema=org.gnome.desktop.interface dark=0 ui mono
-	gsettings list-schemas | grep -qx "$schema" || return 0
+	grep -qx "$schema" < <(gsettings list-schemas) || return 0
 	ui="$(jq -r '.fonts.ui // "Inter"' "$state/palette.json" 2>/dev/null || echo Inter)"
 	mono="$(jq -r '.fonts.mono // "JetBrainsMono Nerd Font"' "$state/palette.json" 2>/dev/null || echo 'JetBrainsMono Nerd Font')"
 	gsettings set "$schema" font-name "$ui 11"
@@ -132,14 +133,39 @@ sddm() { # the login screen's colours, in the folder packages/system.sh sddm sha
 	install -m 644 "$state/sddm-theme.conf" "$dir/.theme.conf.new" && mv "$dir/.theme.conf.new" "$dir/theme.conf"
 }
 
+# SwayFX: the theme's corners and shadows live, its border on new windows and on the tiled ones there
+# (never on floating or scratchpad ones: commands on a hidden scratchpad container crashed SwayFX)
+sway_style() {
+	[[ -n ${SWAYSOCK:-} ]] && grep -qi swayfx < <(sway --version 2>/dev/null) || return 0 # its IPC reply is just a number
+	local width
+	width=$(awk '/^default_border pixel/ {print $3}' "$state/sway-style.conf")
+	swaymsg -q "$(grep -vE '^(#|$)' "$state/sway-style.conf" | paste -sd';'); [tiling] border pixel $width"
+}
+
+# the theme's own fonts and CRT look in kitty: retro (crt) turns the shaders on, every other theme off;
+# a different code font reloads kitty's config (colours alone go over its socket, without a redraw)
+kitty_style() { # <the mono font before the switch>
+	local crt mono
+	read -r crt mono < <(python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); print(str(p["style"]["crt"]).lower(), p["fonts"]["mono"])' "$state/palette.json")
+	if [[ $crt == true ]]; then desktop retro on >/dev/null; else [[ $(desktop retro status 2>/dev/null) != on ]] || desktop retro off >/dev/null; fi
+	[[ $mono == "$1" || $crt == true ]] && return 0 # retro on reloads kitty itself
+	local s
+	for s in "${XDG_RUNTIME_DIR:-/run/user/$UID}"/kitty-*; do
+		[[ -S $s ]] && kitten @ --to "unix:$s" load-config
+	done
+}
+
 apply() { # <family> <mode>
-	local mode=$2 file link reload
+	local mode=$2 file link reload mono_before=""
+	[[ -r $state/palette.json ]] && mono_before=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["fonts"]["mono"])' "$state/palette.json" 2>/dev/null)
 	python3 "$lib/theme_render.py" render "$1" "$mode"
+	read -r _ mode < <(current_theme) # a one-mode theme (ink, retro, ubuntu) keeps its own
 	while read -r file link reload; do
 		[[ $link == - ]] || link_config "$link" "$file"
 		[[ $reload == - ]] || (eval "$reload") >/dev/null 2>&1 & # in parallel; "not running" is fine
 	done < <(consumers)
 	wait
+	kitty_style "$mono_before" >/dev/null 2>&1 || true
 	log_info theme family="$1" mode="$mode"
 }
 

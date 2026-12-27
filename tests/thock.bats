@@ -5,7 +5,7 @@
 setup() {
 	THOCK="$BATS_TEST_DIRNAME/../.local/lib/desktop/bin/thock"
 	export CALLS="$BATS_TEST_TMPDIR/calls" HOME="$BATS_TEST_TMPDIR/home"
-	export XDG_DATA_HOME="$HOME/.local/share" XDG_RUNTIME_DIR="$BATS_TEST_TMPDIR/run"
+	export XDG_DATA_HOME="$HOME/.local/share" XDG_STATE_HOME="$HOME/.local/state" XDG_RUNTIME_DIR="$BATS_TEST_TMPDIR/run" # never the real ones
 	export DESKTOP_INPUT_BY_PATH="$BATS_TEST_TMPDIR/by-path"
 	bin="$BATS_TEST_TMPDIR/bin" && mkdir -p "$bin" "$DESKTOP_INPUT_BY_PATH" "$XDG_RUNTIME_DIR" "$XDG_DATA_HOME/klack/mechanical"
 	# shellcheck disable=SC2016 # expands when the fake runs
@@ -106,4 +106,28 @@ keyboard() { touch "$DESKTOP_INPUT_BY_PATH/$1"; }
 	: >"$CALLS"
 	"$THOCK" on
 	grep -q "klack -s $XDG_DATA_HOME/klack/cherrymx-blue-pbt " "$CALLS"
+}
+
+@test "pack: one already here is picked (and switched to while on), no download" {
+	keyboard platform-i8042-serio-0-event-kbd
+	mkdir -p "$XDG_DATA_HOME/klack/clicky"
+	printf '#!/bin/sh\necho "curl $*" >>"$CALLS"\nexit 22\n' >"$BATS_TEST_TMPDIR/bin/curl" && chmod +x "$BATS_TEST_TMPDIR/bin/curl"
+	run "$THOCK" pack clicky
+	[ "$status" -eq 0 ]
+	[[ $output == *"clicky"* ]]
+	! grep -q "^curl" "$CALLS"
+	[ "$(cat "$HOME/.local/state/desktop/thock-pack")" = clicky ]
+}
+
+@test "install: Klack from the private release, through gh; without a signed-in gh it says how" {
+	# shellcheck disable=SC2016
+	printf '#!/bin/sh\necho "gh $*" >>"$CALLS"\ncase "$1" in auth) exit "${GH_AUTH:-0}" ;; api) echo "echo installer-ran" ;; esac\n' >"$BATS_TEST_TMPDIR/bin/gh"
+	chmod +x "$BATS_TEST_TMPDIR/bin/gh"
+	run "$THOCK" install
+	[ "$status" -eq 0 ]
+	[[ $output == *installer-ran* ]]
+	grep -q "^gh api repos/2SSK/klack-desktop/contents/install.sh" "$CALLS"
+	GH_AUTH=1 run "$THOCK" install
+	[ "$status" -eq 1 ]
+	[[ $output == *"gh auth login"* ]]
 }

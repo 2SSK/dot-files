@@ -72,12 +72,15 @@ Column {
 		}
 
 		// TLP keeps the charge limit (desktop power), not shell.json; it applies once let go
+		// shown everywhere, as on the laptop; where the battery has none (a VM, a desktop) it says so
 		SettingRow {
-			visible: Power.limit > 0
 			label: "Charge limit"
-			hint: "Charging stops here (80% by default; some ASUS laptops only keep 40, 60 or 80): a battery kept below full lasts longer. 100% before a trip."
+			hint: Power.limit > 0 ? "Charging stops here (80% by default; some ASUS laptops only keep 40, 60 or 80): a battery kept below full lasts longer. 100% before a trip." : "This machine's battery has no charge limit to set (none in a VM or a desktop)."
 			Range {
 				id: chargeLimit
+
+				enabled: Power.limit > 0
+				opacity: enabled ? 1 : 0.4
 
 				property int dragged: 0 // while dragging; 0 shows the battery's own
 

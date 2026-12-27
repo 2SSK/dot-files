@@ -36,3 +36,5 @@ ttyper                      @ttyper
 uv                          uv
 aur:claude-code             @claude-code
 aur:opencode-bin            @opencode
+# GitHub from the terminal; also fetches Klack's private release (desktop thock install)
+github-cli                  gh

@@ -33,7 +33,7 @@ class Contrast(unittest.TestCase):
 
 class Lint(unittest.TestCase):
     def test_shipped_themes_pass(self):
-        self.assertEqual(FAMILIES, ["catppuccin", "gruvbox", "kanagawa", "paper", "rosepine", "tokyonight"])
+        self.assertEqual(FAMILIES, ["catppuccin", "gruvbox", "ink", "kanagawa", "retro", "tokyonight", "ubuntu"])
         for family in FAMILIES:
             with self.subTest(family=family):
                 self.assertEqual(tr.lint(tr.load(family)), [])
@@ -49,6 +49,86 @@ class Lint(unittest.TestCase):
         theme = tr.load("tokyonight")
         del theme["light"]["ui"]["accent"]
         self.assertTrue(any("light.ui missing accent" in p for p in tr.lint(theme)))
+
+
+class Modes(unittest.TestCase):
+    """A theme may have one mode only (ink is light, retro and ubuntu dark); the other falls back to it."""
+
+    def setUp(self):
+        self.state = Path(tempfile.mkdtemp()) / "theme"
+
+    def test_a_single_mode_theme_lints(self):
+        theme = tr.load("tokyonight")
+        del theme["light"]
+        self.assertEqual(tr.lint(theme), [])
+
+    def test_a_theme_with_no_mode_is_reported(self):
+        theme = tr.load("tokyonight")
+        del theme["light"], theme["dark"]
+        self.assertTrue(tr.lint(theme))
+
+    def test_the_missing_mode_falls_back_to_the_one_there(self):
+        tr.render("ink", "dark", self.state)
+        self.assertEqual((self.state / "current").read_text(), "family=ink\nmode=light\n")
+        self.assertEqual(json.loads((self.state / "palette.json").read_text())["mode"], "light")
+
+
+class Style(unittest.TestCase):
+    """palette.json's style: the shape of the shell, sway and kitty per theme, with defaults."""
+
+    def setUp(self):
+        self.state = Path(tempfile.mkdtemp()) / "theme"
+
+    def palette(self, family, mode):
+        tr.render(family, mode, self.state)
+        return json.loads((self.state / "palette.json").read_text())
+
+    def test_defaults(self):
+        p = self.palette("tokyonight", "dark")
+        st, ui = p["style"], p["ui"]
+        self.assertEqual(st["radii"], [8, 5, 2])
+        self.assertEqual((st["frame_width"], st["frame_radius"]), (12, 18))
+        self.assertEqual((st["pill"], st["on_pill"], st["bar"]), (ui["primary"], ui["on_primary"], ui["bg"]))
+        self.assertEqual((st["border_width"], st["window_radius"], st["shadow"], st["crt"]), (2, 10, "soft", False))
+
+    def test_roles_resolve_to_colours(self):
+        p = self.palette("ink", "light")
+        self.assertEqual(p["style"]["bar"], p["ui"]["surface"])
+        self.assertEqual(p["style"]["pill"], p["ui"]["fg"])
+
+    def test_a_theme_s_fonts_win_over_the_collection(self):
+        p = self.palette("retro", "dark")
+        self.assertEqual(p["fonts"]["mono"], "3270 Nerd Font")
+        self.assertTrue(p["style"]["crt"])
+        self.assertIn("font_family 3270 Nerd Font", (self.state / "kitty.conf").read_text())
+
+    def test_shell_json_fonts_win_over_the_collection_not_over_the_theme(self):
+        config = Path(os.environ["XDG_CONFIG_HOME"]) / "desktop"
+        config.mkdir(parents=True, exist_ok=True)
+        (config / "shell.json").write_text(json.dumps({"fonts": {"ui": "IBM Plex Sans", "mono": "IBM Plex Mono"}}))
+        try:
+            f = self.palette("tokyonight", "dark")["fonts"]
+            self.assertEqual((f["ui"], f["display"], f["mono"]), ("IBM Plex Sans", "IBM Plex Sans", "IBM Plex Mono"))
+            self.assertEqual(self.palette("retro", "dark")["fonts"]["mono"], "3270 Nerd Font")
+        finally:
+            (config / "shell.json").unlink()
+
+    def test_kitty_s_cursor_streaks_with_motion_blur_in_every_theme_retro_too(self):
+        self.palette("gruvbox", "dark")
+        state = self.state
+        self.assertIn(f"custom_shaders {state}/kitty-cursor.pipeline", (state / "kitty.conf").read_text())
+        for name in ("kitty-cursor.pipeline", "kitty-retro.pipeline"):
+            text = (state / name).read_text()
+            self.assertIn("shaders cursor-trail-motion-blur", text, name)
+            self.assertNotIn("cursor-trail-particles", text, name)
+        self.assertIn("var float WARP = 0.18", (state / "kitty-retro.pipeline").read_text())  # retro as it is
+
+    def test_sway_follows_the_style(self):
+        tr.render("ubuntu", "dark", self.state)
+        conf = (self.state / "sway-style.conf").read_text()
+        self.assertIn("default_border pixel 2", conf)
+        self.assertIn("corner_radius 12", conf)
+        self.assertIn("shadows enable", conf)
 
 
 class Render(unittest.TestCase):
@@ -85,11 +165,11 @@ class Render(unittest.TestCase):
         self.assertEqual(siblings, [self.state.resolve().name])  # only the live render remains
 
     def test_an_unchanged_request_keeps_the_current_render(self):
-        tr.render("rosepine", "dark", self.state)
+        tr.render("catppuccin", "dark", self.state)
         live = self.state.resolve()
-        tr.render("rosepine", "dark", self.state)
+        tr.render("catppuccin", "dark", self.state)
         self.assertEqual(self.state.resolve(), live)  # nothing re-rendered
-        tr.render("rosepine", "light", self.state)
+        tr.render("catppuccin", "light", self.state)
         self.assertNotEqual(self.state.resolve(), live)
 
     def test_a_plain_state_directory_from_before_is_replaced(self):
@@ -121,9 +201,9 @@ class Render(unittest.TestCase):
 
     def test_terminals_opaque_in_light_mode(self):
         """See-through in dark mode; opaque in light, where a wallpaper behind would grey it out."""
-        tr.render("rosepine", "dark", self.state)
+        tr.render("catppuccin", "dark", self.state)
         self.assertIn("background_opacity 0.9\n", (self.state / "kitty.conf").read_text())
-        tr.render("rosepine", "light", self.state)
+        tr.render("catppuccin", "light", self.state)
         self.assertIn("background_opacity 1.0\n", (self.state / "kitty.conf").read_text())
 
     def test_golden_output(self):
@@ -144,7 +224,8 @@ class Render(unittest.TestCase):
             for mode in tr.MODES:
                 with self.subTest(family=family, mode=mode):
                     tr.render(family, mode, self.state)  # a missing placeholder raises KeyError
-                    self.assertEqual((self.state / "current").read_text(), f"family={family}\nmode={mode}\n")
+                    got = mode if mode in tr.load(family) else tr.modes_of(tr.load(family))[0]
+                    self.assertEqual((self.state / "current").read_text(), f"family={family}\nmode={got}\n")
 
 
 class Cli(unittest.TestCase):

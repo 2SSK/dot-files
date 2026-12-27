@@ -10,6 +10,8 @@ import qs.widgets
 Item {
 	id: root
 
+	readonly property string fill: "home" // as tall as Home, as every page is (ControlCenter)
+
 	readonly property string title: "Todo"
 	readonly property var actions: [{ glyph: Icons.g("check"), on: false, act: () => Todo.clearDone(), show: Todo.items.some(i => i.done) }]
 	readonly property var priorities: ({

@@ -7,7 +7,7 @@ setup() {
 	export CALLS="$BATS_TEST_TMPDIR/calls" XDG_STATE_HOME="$BATS_TEST_TMPDIR/state" XDG_RUNTIME_DIR="$BATS_TEST_TMPDIR/run"
 	CONF="$XDG_STATE_HOME/desktop/kitty-retro.conf"
 	bin="$BATS_TEST_TMPDIR/bin" && mkdir -p "$bin" "$XDG_RUNTIME_DIR" "$XDG_STATE_HOME/desktop/theme"
-	echo 'family=rosepine mode=dark' | tr ' ' '\n' >"$XDG_STATE_HOME/desktop/theme/current"
+	echo 'family=catppuccin mode=dark' | tr ' ' '\n' >"$XDG_STATE_HOME/desktop/theme/current"
 	for tool in pkill kitten; do
 		# shellcheck disable=SC2016 # expands when the fake runs
 		printf '#!/bin/sh\necho "%s $*" >>"$CALLS"\n' "$tool" >"$bin/$tool"

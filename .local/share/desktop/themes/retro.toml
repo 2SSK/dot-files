@@ -1,0 +1,55 @@
+# Retro: dark only. OgloTheNerd's warm greys (gitlab.com/Oglo12/quartz-rice): a #282828 bar and
+# frame, beige pills, thick light window borders; in 3270 Nerd Font (IBM's 3270 terminal), with
+# kitty's CRT shaders on.
+
+[meta]
+family = "retro"
+name = "Retro"
+source = "after OgloTheNerd's quartz-rice palette"
+license = "MIT"
+
+[style]
+font_ui = "3270 Nerd Font"
+font_display = "3270 Nerd Font"
+font_mono = "3270 Nerd Font"
+bar_weight = 400
+font_scale = 1.15
+border_width = 4
+shadow = "hard"
+crt = true
+
+[dark.ui]
+bg = "#282828"
+bg_alt = "#1d1d1d"
+surface = "#383838"
+overlay = "#484848"
+fg = "#d3cec0"
+fg_muted = "#9c978b"
+primary = "#b3aea0"
+on_primary = "#282828"
+secondary = "#6aadbe"
+accent = "#d9a456"
+success = "#a9b665"
+warning = "#d9a456"
+error = "#e25d5b"
+border = "#484848"
+border_active = "#cfc9b9"
+selection = "#484848"
+
+[dark.ansi]
+c0 = "#383838"
+c1 = "#e25d5b"
+c2 = "#a9b665"
+c3 = "#d9a456"
+c4 = "#6aadbe"
+c5 = "#c49ec4"
+c6 = "#89b482"
+c7 = "#c3beb0"
+c8 = "#7c776d"
+c9 = "#ea6962"
+c10 = "#b8c77a"
+c11 = "#e3b56a"
+c12 = "#7dbbcb"
+c13 = "#d3a8d3"
+c14 = "#9cc596"
+c15 = "#d3cec0"

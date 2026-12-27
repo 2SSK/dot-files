@@ -6,20 +6,23 @@
     "bar": {
         "capsules": true,
         "center": [
-            "clock"
+            "workspaces"
         ],
         "frame": true,
         "left": [
-            "workspaces",
+            "menu",
+            "notifications",
             "scratchpad"
         ],
         "opacity": 0.85,
         "position": "top",
         "right": [
             "stats",
-            "battery"
+            "tray",
+            "battery",
+            "clock"
         ],
-        "size": 36
+        "size": 44
     },
     "brightness": {
         "step": 5
@@ -35,7 +38,6 @@
         "persist": true
     },
     "fonts": {
-        "barWeight": 600,
         "collection": "geist",
         "scale": 1.15,
         "weight": 500

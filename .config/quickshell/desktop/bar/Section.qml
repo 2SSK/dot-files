@@ -14,6 +14,7 @@ Item {
 	property ShellScreen screen: null
 
 	readonly property var files: ({
+			menu: "DistroButton",
 			launcher: "Launcher",
 			workspaces: "Workspaces",
 			clock: "Clock",

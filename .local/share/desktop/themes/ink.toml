@@ -1,0 +1,54 @@
+# Ink: light only. Paper and ink after hayyoth's light look (hayyoth.org): a cream page, near-black
+# text, two muted syntax hues (violet comments, brown strings) and one blue; soft shadows.
+# Every ANSI colour is at least 4.5:1 on the page.
+
+[meta]
+family = "ink"
+name = "Ink"
+source = "after hayyoth.org (palette sampled from his videos, contrast-tuned)"
+license = "MIT"
+
+# the bar and frame in the darker paper, windows on the page; ink-black pills
+[style]
+bar = "surface"
+pill = "fg"
+on_pill = "bg"
+bar_weight = 700
+window_radius = 8
+shadow = "soft"
+
+[light.ui]
+bg = "#fbf8f1"
+bg_alt = "#f6f2e8"
+surface = "#efe9dc"
+overlay = "#e4ddcd"
+fg = "#1c1b19"
+fg_muted = "#5f5a52"
+primary = "#044c9f"
+on_primary = "#fbf8f1"
+secondary = "#6a3d9a"
+accent = "#7a5a2e"
+success = "#3d6b1f"
+warning = "#855c00"
+error = "#a3241c"
+border = "#c9c2b4"
+border_active = "#044c9f"
+selection = "#dde6f3"
+
+[light.ansi]
+c0 = "#1c1b19"
+c1 = "#a3241c"
+c2 = "#3d6b1f"
+c3 = "#855c00"
+c4 = "#044c9f"
+c5 = "#6a3d9a"
+c6 = "#0f6b6b"
+c7 = "#5f5a52"
+c8 = "#5c4c9c"
+c9 = "#b3332a"
+c10 = "#46752a"
+c11 = "#7a5a2e"
+c12 = "#1b5faf"
+c13 = "#7a4caa"
+c14 = "#16706f"
+c15 = "#3a3833"

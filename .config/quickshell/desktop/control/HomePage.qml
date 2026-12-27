@@ -258,8 +258,8 @@ Column {
 		}
 	}
 
-	// the levels in one card, each icon saying what it is: the display, then the sound out with its device
-	// to pick (the microphone and its input are in Settings → Sound)
+	// the levels in one card, each icon saying what it is: the display, the sound out and the microphone,
+	// each with its device to pick
 	Card {
 		LevelBar {
 			visible: Brightness.available
@@ -281,6 +281,21 @@ Column {
 		Picker {
 			kind: "out"
 		}
+
+		LevelBar {
+			visible: Audio.source !== null
+			width: parent.width
+			glyph: Audio.micMuted ? Icons.g("microphone-off") : Icons.g("microphone")
+			value: Audio.micVolume
+			muted: Audio.micMuted
+			onMoved: value => Audio.setMic(value)
+			onIconClicked: Audio.toggleMic()
+		}
+
+		Picker {
+			visible: Audio.source !== null
+			kind: "in"
+		}
 	}
 
 	// TLP's profile holds until the next plug or unplug resets it to balanced or the power saver; the
@@ -300,15 +315,15 @@ Column {
 		width: root.width
 		height: 38
 		radius: Theme.radiusCard
-		color: Qt.alpha(Theme.fg, 0.07)
+		color: Theme.surface
 
 		Rectangle {
 			x: 3 + profiles.chosen * profiles.cell
 			y: 3
 			width: profiles.cell
 			height: parent.height - 6
-			radius: Theme.radiusCard - 3
-			color: Theme.bg
+			radius: Theme.radiusSmall
+			color: Theme.primary // the chosen one a pill, as on things are
 
 			Behavior on x {
 				NumberAnimation {
@@ -342,14 +357,14 @@ Column {
 						Glyph {
 							anchors.verticalCenter: parent.verticalCenter
 							glyph: Icons.g(choice.modelData.glyph)
-							color: choice.on ? Theme.fg : Theme.fgMuted
+							color: choice.on ? Theme.primaryText : Theme.fgMuted
 							font.pixelSize: 14
 						}
 
 						UiText {
 							anchors.verticalCenter: parent.verticalCenter
 							text: choice.modelData.label
-							color: choice.on ? Theme.fg : Theme.fgMuted
+							color: choice.on ? Theme.primaryText : Theme.fgMuted
 							font.pixelSize: Theme.textCaption
 							font.weight: Font.Medium
 						}

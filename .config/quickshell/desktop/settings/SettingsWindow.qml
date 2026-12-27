@@ -34,12 +34,11 @@ FloatingWindow {
 		onActivated: root.turn(-1)
 	}
 
+	// four pages; the keybinds cheat sheet (Super+Shift+/) opens as a page of its own, off the sidebar
 	readonly property var pages: [
-		{ key: "appearance", glyph: Icons.g("palette"), title: "Appearance" },
-		{ key: "sound", glyph: Icons.g("volume"), title: "Sound & display" },
+		{ key: "appearance", glyph: Icons.g("palette"), title: "Look" },
+		{ key: "bar", glyph: Icons.g("layout-navbar"), title: "Bar" },
 		{ key: "power", glyph: Icons.g("power"), title: "Power" },
-		{ key: "timeshift", glyph: Icons.g("history"), title: "Timeshift" },
-		{ key: "keys", glyph: Icons.g("keyboard"), title: "Keys" },
 		{ key: "about", glyph: Icons.g("info-circle"), title: "About" }
 	]
 
@@ -161,7 +160,7 @@ FloatingWindow {
 		Keys.onEscapePressed: Panel.settingsOpen = false
 
 		UiText {
-			text: root.pages.find(p => p.key === root.page)?.title ?? ""
+			text: root.page === "keys" ? "Keys" : root.pages.find(p => p.key === root.page)?.title ?? ""
 			font.family: Theme.fontHeading
 			font.pixelSize: Theme.px(22)
 			font.weight: Font.DemiBold
@@ -205,7 +204,7 @@ FloatingWindow {
 				width: parent.width
 
 				Repeater {
-					model: ["appearance", "sound", "power", "timeshift", "about"]
+					model: ["appearance", "bar", "power", "about"]
 
 					delegate: Loader {
 						required property string modelData
@@ -216,50 +215,21 @@ FloatingWindow {
 						active: used
 						visible: current && item !== null
 						width: parent.width
-						sourceComponent: ({ appearance: appearance, sound: sound, power: power, timeshift: timeshift, about: about })[modelData] ?? null
+						sourceComponent: ({ appearance: appearance, bar: bar, power: power, about: about })[modelData] ?? null
 					}
 				}
 
-				// Appearance: the theme and fonts, then the bar, then the popups
+				// Look: the mode (theme), text and fonts, the frame
 				Component {
 					id: appearance
 
-					Column {
-						spacing: 24
-
-						AppearancePage {
-							width: parent.width
-						}
-
-						BarPage {
-							width: parent.width
-						}
-
-						PopupsPage {
-							width: parent.width
-						}
-					}
+					AppearancePage {}
 				}
 
-				// Sound & display: the sound, then the night light, then the keys' steps
 				Component {
-					id: sound
+					id: bar
 
-					Column {
-						spacing: 24
-
-						SoundPage {
-							width: parent.width
-						}
-
-						NightLightPage {
-							width: parent.width
-						}
-
-						LevelsPage {
-							width: parent.width
-						}
-					}
+					BarPage {}
 				}
 
 				Component {
@@ -272,12 +242,6 @@ FloatingWindow {
 					id: power
 
 					PowerPage {}
-				}
-
-				Component {
-					id: timeshift
-
-					TimeshiftPage {}
 				}
 			}
 

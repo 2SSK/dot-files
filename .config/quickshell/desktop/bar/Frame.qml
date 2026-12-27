@@ -11,7 +11,7 @@ PanelWindow {
 	id: root
 
 	required property ShellScreen modelData
-	readonly property int band: 8 // the frame's width along the sides without the bar
+	readonly property int band: Theme.frameWidth // the frame's width along the sides without the bar (12)
 	readonly property int radius: Theme.radiusPanel
 	// how far in the rounded screen starts from each edge: the bar's edge as deep as the bar (while it
 	// shows), the others the band
@@ -21,6 +21,8 @@ PanelWindow {
 	readonly property int left: Config.position === "left" ? barInset : band
 	readonly property int right: Config.position === "right" ? barInset : band
 	readonly property color tint: Theme.bg // solid, as the bar is with it: one colour
+	// its shadow on the wallpaper: lighter on a light theme
+	readonly property color shadow: Qt.rgba(0, 0, 0, Theme.light ? 0.22 : 0.5)
 
 	screen: modelData
 	anchors.top: true
@@ -46,19 +48,39 @@ PanelWindow {
 			ctx.fillRect(0, 0, width, height);
 			// the screen inside: cut out, its corners rounded
 			const x = root.left, y = root.top, w = width - root.left - root.right, h = height - root.top - root.bottom, r = root.radius;
+			const hole = () => {
+				ctx.moveTo(x + r, y);
+				ctx.arcTo(x + w, y, x + w, y + h, r);
+				ctx.arcTo(x + w, y + h, x, y + h, r);
+				ctx.arcTo(x, y + h, x, y, r);
+				ctx.arcTo(x, y, x + w, y, r);
+				ctx.closePath();
+			};
 			ctx.globalCompositeOperation = "destination-out";
 			ctx.beginPath();
-			ctx.moveTo(x + r, y);
-			ctx.arcTo(x + w, y, x + w, y + h, r);
-			ctx.arcTo(x + w, y + h, x, y + h, r);
-			ctx.arcTo(x, y + h, x, y, r);
-			ctx.arcTo(x, y, x + w, y, r);
-			ctx.closePath();
+			hole();
 			ctx.fill();
+			// the frame's shadow, falling inwards onto the wallpaper as a raised bezel's would: the frame
+			// drawn again with a blur, clipped to the screen inside, so only its shadow lands there
+			ctx.globalCompositeOperation = "source-over";
+			ctx.save();
+			ctx.beginPath();
+			hole();
+			ctx.clip();
+			ctx.shadowColor = root.shadow;
+			ctx.shadowBlur = 28;
+			ctx.fillStyle = root.tint;
+			ctx.fillRule = Qt.OddEvenFill;
+			ctx.beginPath();
+			ctx.rect(-60, -60, width + 120, height + 120);
+			hole();
+			ctx.fill();
+			ctx.restore();
 		}
 	}
 
 	onTintChanged: canvas.requestPaint()
+	onShadowChanged: canvas.requestPaint()
 	onTopChanged: canvas.requestPaint()
 	onBottomChanged: canvas.requestPaint()
 	onLeftChanged: canvas.requestPaint()

@@ -2,6 +2,13 @@
 # kitty's retro look (desktop retro on): its own tft and crt shaders, tuned here. First an early
 # LCD's pixel grid, then a CRT's curve and scanlines over it (so the grid bends with the screen),
 # washed faintly in the theme's accent. kitty's custom shaders: /usr/share/doc/kitty/html/custom-shaders.html
+# the cursor's trail first, streaked with motion blur (as kitty-cursor.pipeline), so the screen's
+# curve bends it too
+startgroup
+    animation_start cursor-trail-move
+    animation_stop cursor-trail-stop
+    shaders cursor-trail-motion-blur
+endgroup
 startgroup
     var float RESOLUTION = 4.0
     var float STRENGTH = 0.35

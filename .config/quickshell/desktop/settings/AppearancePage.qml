@@ -17,7 +17,7 @@ Column {
 	property string mode: ""
 	property var families: []
 	property string applied: "" // "family mode" the last switch made (or being made)
-	readonly property var fontNames: ({ inter: "Inter and JetBrains Mono", geist: "Geist and Geist Mono", iosevka: "Iosevka Aile and Iosevka" })
+	readonly property var fontNames: ({ inter: "Inter and JetBrains Mono", geist: "Geist and Geist Mono", iosevka: "Iosevka Aile and Iosevka", ubuntu: "Ubuntu and Ubuntu Mono", "3270": "IBM 3270" })
 	property string fontError: "" // what desktop font set said, when it refused
 	property string fontPending: "" // picked, while the theme renders it for the apps
 
@@ -224,18 +224,27 @@ Column {
 			label: "Collection"
 			hint: page.fontError || (page.fontNames[Theme.fonts.collection || "inter"] ?? "") + ", everywhere: apps, terminals, browsers and the shell."
 			Choice {
-				options: [{ value: "inter", label: "JetBrains" }, { value: "geist", label: "Geist" }, { value: "iosevka", label: "Iosevka" }]
+				options: [{ value: "inter", label: "JetBrains" }, { value: "geist", label: "Geist" }, { value: "iosevka", label: "Iosevka" }, { value: "ubuntu", label: "Ubuntu" }, { value: "3270", label: "3270" }]
 				value: page.fontPending || Theme.fonts.collection || "inter"
 				onPicked: value => page.chooseFonts(value)
 			}
 		}
 
 		SettingRow {
-			label: "Bar weight"
-			Choice {
-				options: [{ value: 500, label: "Medium" }, { value: 600, label: "Semibold" }]
-				value: Theme.barWeight
-				onPicked: value => Config.set("fonts", "barWeight", value)
+			label: "Interface"
+			hint: "Any installed font, over the collection's."
+			FontPicker {
+				role: "ui"
+				width: 320
+			}
+		}
+
+		SettingRow {
+			label: "Code"
+			hint: "Any installed monospaced font: terminals, editors, the bar."
+			FontPicker {
+				role: "mono"
+				width: 320
 			}
 		}
 

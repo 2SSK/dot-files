@@ -202,9 +202,21 @@ main() {
 	# after the links: mpd reads its config from them
 	((packages == 0)) || enable_services
 
+	# key sounds: Klack isn't packaged; its build and packs come from a private release, through gh
+	if ((packages)); then
+		step 'Key sounds'
+		if command -v klack >/dev/null; then
+			ok 'Klack already installed (thock toggles it)'
+		elif "$repo/.local/lib/desktop/bin/thock" install; then
+			ok 'Klack installed (thock toggles it)'
+		else
+			warn 'Klack skipped: gh auth login, then desktop thock install'
+		fi
+	fi
+
 	step 'Theme'
 	# the cursor GTK on Wayland and libadwaita read (the theme sets the rest, fonts too)
-	if gsettings list-schemas 2>/dev/null | grep -qx org.gnome.desktop.interface; then
+	if grep -qx org.gnome.desktop.interface < <(gsettings list-schemas 2>/dev/null); then
 		gsettings set org.gnome.desktop.interface cursor-theme Bibata-Modern-Ice
 		gsettings set org.gnome.desktop.interface cursor-size 24
 	fi

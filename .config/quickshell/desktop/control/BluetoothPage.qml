@@ -14,6 +14,8 @@ import qs.widgets
 Column {
 	id: root
 
+	readonly property string fill: "home" // as tall as Home, as every page is (ControlCenter)
+
 	readonly property string title: "Bluetooth"
 	readonly property var actions: [
 		{ glyph: Connectivity.bluetooth ? Icons.g("bluetooth") : Icons.g("bluetooth-off"), on: Connectivity.bluetooth, act: () => Connectivity.toggleBluetooth() }

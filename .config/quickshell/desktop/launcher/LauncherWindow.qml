@@ -38,6 +38,10 @@ HangingPanel {
 	}
 	property int current: 0
 	readonly property string family: Theme.palette.meta?.family ?? ""
+	readonly property bool bothModes: {
+		const t = (mode === "themes" ? results : []).find(r => r.family === family);
+		return !t || (!!t.dark && !!t.light);
+	}
 	readonly property string themeMode: Theme.palette.mode ?? "dark"
 
 	function switchMode(step: int): void {
@@ -159,8 +163,9 @@ HangingPanel {
 		}
 	}
 
+	// dark / light: only for a theme that has both (ink is light only, retro and ubuntu dark only)
 	Chip {
-		visible: root.mode === "themes"
+		visible: root.mode === "themes" && root.bothModes
 		anchors.right: parent.right
 		anchors.rightMargin: 16
 		y: tabs.y
@@ -233,7 +238,7 @@ HangingPanel {
 				required property var modelData
 				required property int index
 				readonly property bool emoji: root.mode === "emoji"
-				readonly property var colours: emoji ? ({}) : (modelData[root.themeMode] ?? modelData.dark)
+				readonly property var colours: emoji ? ({}) : (modelData[root.themeMode] ?? modelData.dark ?? modelData.light ?? {}) // a one-mode theme (ink, retro, ubuntu) in its own
 				readonly property bool applied: !emoji && modelData.family === root.family
 
 				width: grid.cellWidth
@@ -276,6 +281,7 @@ HangingPanel {
 					anchors.margins: 4
 					colours: cell.colours
 					name: cell.emoji ? "" : cell.modelData.name
+					only: cell.emoji || (cell.modelData.dark && cell.modelData.light) ? "" : cell.modelData.dark ? "dark" : "light"
 					applied: cell.applied
 					selected: root.current === cell.index
 					hovered: cellHover.hovered

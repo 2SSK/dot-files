@@ -25,3 +25,17 @@ ui = "Iosevka Aile"
 display = "Iosevka Aile"
 mono = "Iosevka Nerd Font"
 packages = "ttc-iosevka-aile, ttf-iosevka-nerd"
+
+[ubuntu]
+name = "Ubuntu + Ubuntu Mono"
+ui = "Ubuntu"
+display = "Ubuntu"
+mono = "UbuntuMono Nerd Font"
+packages = "ttf-ubuntu-font-family, ttf-ubuntu-mono-nerd"
+
+["3270"]
+name = "3270 (IBM's terminal)"
+ui = "3270 Nerd Font"
+display = "3270 Nerd Font"
+mono = "3270 Nerd Font"
+packages = "ttf-3270-nerd"

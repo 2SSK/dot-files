@@ -4,6 +4,7 @@
 # Never touches the live shell, its settings or its state. Local tool, like the tests.
 #   harness.sh start | stop | reload | reload-ref <git ref> | ipc <target> <function> [arg]
 set -euo pipefail
+repo="$(cd "$(dirname "$0")/../.." && pwd)" # the checkout this harness is in (main or a worktree)
 T="${XDG_CACHE_HOME:-$HOME/.cache}/qs-test"
 running() { pgrep -f "qs -p $T/cfg$" || true; }
 nested_sock() { ls "$XDG_RUNTIME_DIR"/sway-ipc.*.sock 2>/dev/null | while read -r s; do SWAYSOCK=$s swaymsg -t get_outputs 2>/dev/null | grep -q HEADLESS-1 && echo "$s"; done | head -1; }
@@ -17,12 +18,12 @@ case $1 in
 start)
 	"$0" stop
 	rm -rf "$T" && mkdir -p "$T/state/desktop" "$T/xdg/desktop"
-	cp -r ~/dot-files/.config/quickshell/desktop "$T/cfg"
+	cp -r "$repo"/.config/quickshell/desktop "$T/cfg"
 	cp -rL ~/.local/state/desktop/theme "$T/state/desktop/theme"
 	ln -s "$(readlink -f ~/.local/state/desktop/wallpaper)" "$T/state/desktop/wallpaper"
 	date +%s >"$T/state/desktop/wallpaper-changed"
 	jq '.bar.right = ["clipboard","notes","todo","wifi","bluetooth","notifications","controls","recorder","battery","power"] ' \
-		~/.config/desktop/shell.json >"$T/xdg/desktop/shell.json"
+		"$repo"/.config/desktop/shell.json >"$T/xdg/desktop/shell.json"
 	# its own D-Bus session: it mustn't take the notifications, the tray or the polkit agent from the
 	# live shell (it did, once, when the live one restarted while this ran)
 	# and no swayidle of its own: in this login session it would answer the live session's lock
@@ -44,10 +45,10 @@ stop)
 	for p in $(pgrep -f "sway -c $T/sway.conf" || true); do kill "$p"; done
 	systemctl --user stop qs-harness.scope 2>/dev/null || true # and what D-Bus started for it
 	;;
-reload) rm -rf "$T/cfg" && cp -r ~/dot-files/.config/quickshell/desktop "$T/cfg" && relaunch ;;
+reload) rm -rf "$T/cfg" && cp -r "$repo"/.config/quickshell/desktop "$T/cfg" && relaunch ;;
 reload-ref)
 	rm -rf "$T/cfg" "$T/ref" && mkdir -p "$T/ref"
-	git -C ~/dot-files archive "$2" .config/quickshell/desktop | tar -x -C "$T/ref"
+	git -C "$repo" archive "$2" .config/quickshell/desktop | tar -x -C "$T/ref"
 	mv "$T/ref/.config/quickshell/desktop" "$T/cfg" && relaunch
 	;;
 ipc) shift && WAYLAND_DISPLAY="$(cat "$T/display")" timeout 10 qs -p "$T/cfg" ipc call "$@" ;;

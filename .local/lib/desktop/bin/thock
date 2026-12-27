@@ -4,9 +4,12 @@
 # for a keyboard that connects (or reconnects) while the sounds are on. The shell's thock runs it.
 #   desktop thock [toggle] [pack]   on, or off when on
 #   desktop thock on [pack] | off
-#   desktop thock pack <name>       fetch a mechsim pack (Mechvibes sounds, github.com/cjlangan/mechsim)
-#                                   and cut it into Klack's one-sound-per-key layout
+#   desktop thock pack <name>       pick a pack: one here (desktop thock packs) at once; any other is
+#                                   fetched from mechsim (Mechvibes sounds, github.com/cjlangan/mechsim)
+#                                   and cut into Klack's one-sound-per-key layout
 #   desktop thock packs             the packs here
+#   desktop thock install           Klack and its packs from the private release (2SSK/klack-desktop),
+#                                   through a signed-in gh (setup.sh runs it)
 # A pack is a folder in ~/.local/share/klack (by name) or a path; the one picked last (thock <pack>),
 # else cherrymx-blue-pbt when it's there, else mechanical. Packs stay out of the repo: their licences are unstated. Klack lists only devices
 # under /dev/input/by-path, which a Bluetooth keyboard gets from packages/system.sh keyboards.
@@ -71,7 +74,7 @@ running() {
 }
 
 on() { # [pack]
-	command -v klack >/dev/null || { echo "thock: klack isn't installed (see docs/shell.md)" >&2 && return 1; }
+	command -v klack >/dev/null || { echo "thock: klack isn't installed: desktop thock install" >&2 && return 1; }
 	local pack name n=0
 	pack="$(pack_dir "${1:-}")"
 	[[ -d $pack ]] || { echo "thock: no pack $pack (desktop thock pack <name>)" >&2 && return 1; }
@@ -102,6 +105,11 @@ off() {
 pack() { # <name>
 	local name=${1:-}
 	[[ $name =~ ^[a-z0-9-]+$ ]] || { echo "usage: desktop thock pack <name> (one of mechsim's: cherrymx-blue-pbt, holy-pandas, ...)" >&2 && return 2; }
+	if [[ -d $packs/$name ]]; then # already here (Klack's own, or fetched before): pick it, no download
+		mkdir -p "${chosen%/*}" && echo "$name" >"$chosen"
+		if running; then off >/dev/null && on "$name"; else echo "thock: $name picked (thock turns it on)"; fi
+		return 0
+	fi
 	local tmp
 	tmp="$(mktemp -d)"
 	trap 'rm -rf "$tmp"' RETURN
@@ -148,18 +156,30 @@ PY
 	rm -rf "$out" && mv "$out.new" "$out"
 }
 
+# Klack isn't packaged (the AUR build needs Zig 0.16): a private repo holds the build and the packs,
+# whose licences are unstated; its install.sh fetches the latest release through gh
+install() {
+	local repo="${KLACK_REPO:-2SSK/klack-desktop}"
+	command -v gh >/dev/null && gh auth status >/dev/null 2>&1 || {
+		echo "thock: Klack comes from a private release: install gh and run gh auth login, then desktop thock install" >&2
+		return 1
+	}
+	gh api "repos/$repo/contents/install.sh" -H 'Accept: application/vnd.github.raw' | sh
+}
+
 case ${1:-toggle} in
 on) on "${2:-}" ;;
 off) off ;;
 toggle) if running; then off; else on "${2:-}"; fi ;;
 pack) pack "${2:-}" ;;
 packs) ls "$packs" 2>/dev/null ;;
+install) install ;;
 _watch)
 	echo $$ >"$watcher"
 	watch "$2"
 	;;
 *) if [[ -d $(pack_dir "$1") ]]; then if running; then off; else on "$1"; fi; else
-	echo "usage: desktop thock [toggle|on] [pack] | off | pack <name> | packs" >&2
+	echo "usage: desktop thock [toggle|on] [pack] | off | pack <name> | packs | install" >&2
 	exit 2
 fi ;;
 esac

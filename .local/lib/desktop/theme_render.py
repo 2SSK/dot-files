@@ -30,6 +30,18 @@ MODES = ("dark", "light")
 ROLES = ("bg", "bg_alt", "surface", "overlay", "fg", "fg_muted", "primary", "on_primary", "secondary",
          "accent", "success", "warning", "error", "border", "border_active", "selection")
 ANSI = tuple(f"c{i}" for i in range(16))
+# a theme's [style]: the shape of the shell, sway and kitty. Colours may name a ui role ("surface")
+# or be hex; fonts left out come from the font collection.
+STYLE = {"bar": "bg", "pill": "primary", "on_pill": "on_primary", "bar_weight": 800, "font_scale": 1.0,
+         "radii": [8, 5, 2], "frame_width": 12, "frame_radius": 18, "border_width": 2, "window_radius": 10,
+         "shadow": "soft", "crt": False}
+SHADOWS = {  # SwayFX's shadow settings by kind
+    "soft": "shadows enable\nshadow_blur_radius 44\nshadow_offset 0 16\nshadow_color #00000070\n"
+            "shadow_inactive_color #0000002e",
+    "hard": "shadows enable\nshadow_blur_radius 1\nshadow_offset 4 4\nshadow_color #000000ff\n"
+            "shadow_inactive_color #000000aa",
+    "none": "shadows disable",
+}
 
 
 class ThemeError(Exception):
@@ -78,10 +90,26 @@ def contrast(a, b):
     return (hi + 0.05) / (lo + 0.05)
 
 
+def modes_of(theme):
+    """The modes a theme has: both, or one (ink is light only, retro dark only)."""
+    return [m for m in MODES if m in theme]
+
+
+def style(theme, mode):
+    """The theme's style for this mode: defaults, then its [style]; role names resolved to colours."""
+    ui = theme[mode]["ui"]
+    st = {**STYLE, **theme.get("style", {})}
+    for key in ("bar", "pill", "on_pill"):
+        st[key] = ui.get(st[key], st[key])
+    return st
+
+
 def lint(theme):
     """Problems with a loaded theme: missing keys, or text contrast below WCAG AA."""
-    problems = []
-    for mode in MODES:
+    problems = [] if modes_of(theme) else ["no mode: a theme needs [dark.*] or [light.*]"]
+    if (shadow := theme.get("style", {}).get("shadow", "soft")) not in SHADOWS:
+        problems.append(f"style.shadow '{shadow}' (soft, hard or none)")
+    for mode in modes_of(theme):
         for table, keys in (("ui", ROLES), ("ansi", ANSI)):
             missing = [k for k in keys if k not in theme.get(mode, {}).get(table, {})]
             if missing:
@@ -101,18 +129,27 @@ def collections():
         return tomllib.load(f)
 
 
-def fonts():
-    """The chosen collection (shell.json's fonts.collection, else inter): its name and fonts."""
+def fonts(theme=None):
+    """The chosen collection (shell.json's fonts.collection, else inter): its name and fonts; a
+    theme's own fonts ([style] font_ui, font_display, font_mono) in place of the collection's."""
     config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "desktop/shell.json"
     try:
-        chosen = json.loads(config.read_text()).get("fonts", {}).get("collection") or DEFAULT_FONTS
+        settings = json.loads(config.read_text())
+        chosen = settings.get("fonts", {}).get("collection") or DEFAULT_FONTS
     except (OSError, ValueError, AttributeError):
-        chosen = DEFAULT_FONTS
+        settings, chosen = {}, DEFAULT_FONTS
     known = collections()
     if chosen not in known:
         chosen = DEFAULT_FONTS
-    c = known[chosen]
-    return {"collection": chosen, "ui": c["ui"], "display": c["display"], "mono": c["mono"]}
+    c = dict(known[chosen])
+    # shell.json's own picks (desktop font ui|mono) over the collection's; the interface font heads too
+    picked = settings.get("fonts", {}) if isinstance(settings, dict) else {}
+    if picked.get("ui"):
+        c["ui"] = c["display"] = picked["ui"]
+    if picked.get("mono"):
+        c["mono"] = picked["mono"]
+    own = (theme or {}).get("style", {})  # a theme's own fonts (retro, ubuntu) over both
+    return {"collection": chosen, **{r: own.get(f"font_{r}", c[r]) for r in ("ui", "display", "mono")}}
 
 
 def variables(theme, family, mode, state):
@@ -125,10 +162,14 @@ def variables(theme, family, mode, state):
         "icon_theme": f"Tela-circle-blue-{mode}",
         # terminals see-through in dark mode; opaque in light, where a wallpaper behind greys it out
         "terminal_opacity": "0.9" if dark else "1.0",
-        **{f"font_{role}": name for role, name in fonts().items()},
+        **{f"font_{role}": name for role, name in fonts(theme).items()},
     }
+    st = style(theme, mode)
+    values.update({"border_width": st["border_width"], "window_radius": st["window_radius"],
+                   "shadows": SHADOWS[st["shadow"]]})
     for m in MODES:
-        for key, colour in {**theme[m]["ui"], **theme[m]["ansi"]}.items():
+        own = m if m in theme else mode  # a one-mode theme fills the other mode's names with its own
+        for key, colour in {**theme[own]["ui"], **theme[own]["ansi"]}.items():
             values[f"{m}_{key}"] = colour
             values[f"{m}_{key}_x"] = colour.lstrip("#")  # foot wants bare hex
             if m == mode:
@@ -144,7 +185,7 @@ def fingerprint(family, mode, state):
     h = hashlib.sha256(f"{family}\0{mode}\0{state}\0".encode())
     h.update(Path(__file__).read_bytes())  # the renderer itself
     h.update(path_of(family).read_bytes())
-    h.update(json.dumps(fonts(), sort_keys=True).encode())  # another collection is another render
+    h.update(json.dumps(fonts(load(family)), sort_keys=True).encode())  # another collection, another render
     for target in targets():
         h.update(f"\0{target}\0".encode())
         h.update((TEMPLATES / target).read_bytes())
@@ -159,6 +200,8 @@ def render(family, mode, state):
     theme = load(family)
     if problems := lint(theme):
         raise ThemeError(f"{family}: " + "; ".join(problems))
+    if mode not in theme:  # a one-mode theme: its mode, whichever was asked for
+        mode = modes_of(theme)[0]
 
     state = Path(state)
     state.parent.mkdir(parents=True, exist_ok=True)
@@ -177,8 +220,10 @@ def render(family, mode, state):
             out.write_text(Template((TEMPLATES / target).read_text()).substitute(values))
         palette = {"meta": theme["meta"], "mode": mode, "ui": theme[mode]["ui"], "ansi": theme[mode]["ansi"],
                    # every collection too: the shell switches font the moment shell.json changes
-                   "fonts": {**fonts(), "all": {name: {r: c[r] for r in ("ui", "display", "mono")}
-                                                for name, c in collections().items()}}}
+                   "style": style(theme, mode),
+                   "fonts": {**fonts(theme), "own": any(k.startswith("font_") for k in theme.get("style", {})),
+                             "all": {name: {r: c[r] for r in ("ui", "display", "mono")}
+                                     for name, c in collections().items()}}}
         (new / "palette.json").write_text(json.dumps(palette, indent=2) + "\n")
         (new / "current").write_text(f"family={family}\nmode={mode}\n")
         (new / ".fingerprint").write_text(digest)

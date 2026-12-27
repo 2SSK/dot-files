@@ -61,16 +61,19 @@ Singleton {
 				property bool frame: true // the bar carried on round the screen as a frame (Frame.qml)
 				property bool capsules: true
 				property string position: "top" // top, bottom, left or right
-				property int size: 36
+				property int size: 44
 				property real opacity: 0.85
-				property var left: ["workspaces", "scratchpad"]
-				property var center: ["clock"]
-				property var right: ["stats", "tray", "battery"]
+				// as OgloTheNerd's bar: the menu (distro logo), notifications and the scratchpad on the
+				// left, the workspaces in the middle, the system and the clock on the right
+				property var left: ["menu", "notifications", "scratchpad"]
+				property var center: ["workspaces"]
+				property var right: ["stats", "tray", "battery", "clock"]
 			}
 			property JsonObject fonts: JsonObject {
 				property real scale: 1.15 // the shell's text against its base sizes
 				property string collection: "inter" // the whole desktop's fonts (desktop font set): inter, geist or iosevka
-				property int barWeight: 600 // the bar's text: 500 medium, 600 semibold
+				property string ui: "" // any installed family over the collection's (desktop font ui); "" the collection's
+				property string mono: "" // the same for code (desktop font mono)
 				property int weight: 500 // body text: 400 regular, 500 medium, 600 semibold
 			}
 			property JsonObject clipboard: JsonObject {

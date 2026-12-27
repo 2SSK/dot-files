@@ -60,7 +60,7 @@ signals() { cat "$BATS_TEST_TMPDIR/signals"; }
 
 @test "set keeps the current mode when --mode is omitted" {
 	"$THEME" set gruvbox --mode light
-	run "$THEME" set rosepine
+	run "$THEME" set catppuccin
 	[ "$status" -eq 0 ]
 	grep -qx 'mode=light' "$STATE/current"
 }
@@ -90,7 +90,7 @@ signals() { cat "$BATS_TEST_TMPDIR/signals"; }
 	run "$THEME" list
 	[ "$status" -eq 0 ]
 	[[ $output == *"* catppuccin"* ]]
-	[[ $output == *"  gruvbox"* && $output == *"  rosepine"* && $output == *"  paper"* && $output == *"  tokyonight"* ]]
+	[[ $output == *"  gruvbox"* && $output == *"  ink"* && $output == *"  retro"* && $output == *"  ubuntu"* && $output == *"  tokyonight"* ]]
 }
 
 @test "list --json gives each family's name and its dark and light colours" {
@@ -103,7 +103,7 @@ cat = next(t for t in themes if t["family"] == "catppuccin")
 assert cat["name"] == "Catppuccin", cat
 assert cat["dark"]["bg"] == "#1e1e2e" and cat["dark"]["primary"] == "#89b4fa", cat
 assert cat["light"]["bg"].startswith("#"), cat
-assert {t["family"] for t in themes} == {"catppuccin", "gruvbox", "kanagawa", "paper", "rosepine", "tokyonight"}, themes
+assert {t["family"] for t in themes} == {"catppuccin", "gruvbox", "ink", "kanagawa", "retro", "tokyonight", "ubuntu"}, themes
 ' "$output"
 }
 
@@ -224,13 +224,13 @@ assert "ctrl+h" not in str(k).replace("prefix+ctrl+h", ""), "Ctrl+h without the 
 @test "kitty windows are recoloured over their sockets, nothing else reloads them" {
 	kitty_socket 101
 	kitty_socket 202
-	run "$THEME" set rosepine --mode dark
+	run "$THEME" set catppuccin --mode dark
 	[ "$status" -eq 0 ]
 	[[ $(signals) == *"kitten @ --to unix:$XDG_RUNTIME_DIR/kitty-101 set-colors --all --configured $STATE/kitty.conf"* ]]
 	[[ $(signals) == *"kitten @ --to unix:$XDG_RUNTIME_DIR/kitty-202 set-colors"* ]]
 	[[ $(signals) != *"picom"* ]] # its reset would redraw the whole screen
 	[[ $(signals) == *"kitten @ --to unix:$XDG_RUNTIME_DIR/kitty-101 set-background-opacity --all 0.9"* ]]
-	run "$THEME" set rosepine --mode light # light: opaque, the wallpaper kept out
+	run "$THEME" set catppuccin --mode light # light: opaque, the wallpaper kept out
 	[[ $(signals) == *"kitten @ --to unix:$XDG_RUNTIME_DIR/kitty-101 set-background-opacity --all 1"* ]]
 }
 
@@ -248,7 +248,7 @@ assert "ctrl+h" not in str(k).replace("prefix+ctrl+h", ""), "Ctrl+h without the 
 	mkdir "$DESKTOP_SDDM_DIR"
 	run "$THEME" set kanagawa
 	grep -qx 'bg=#1f1f28' "$DESKTOP_SDDM_DIR/theme.conf"
-	run "$THEME" set rosepine
+	run "$THEME" set catppuccin
 	! grep -qx 'bg=#1f1f28' "$DESKTOP_SDDM_DIR/theme.conf"
 }
 
@@ -290,7 +290,7 @@ boot_menu() { # the folder system.sh grub shares: its theme.txt and background a
 }
 
 @test "a boot menu that isn't ours, or isn't there, is left alone" {
-	run "$THEME" set rosepine
+	run "$THEME" set catppuccin
 	[ "$status" -eq 0 ]
 	[ ! -e "$BATS_TEST_TMPDIR/no-grub" ]
 	boot_menu
@@ -328,7 +328,7 @@ c = json.load(open(s + "/vscodium/colors.json"))
 assert c["editor.fontFamily"].startswith("GeistMono Nerd Font") and c["terminal.integrated.fontFamily"] == "GeistMono Nerd Font", c
 p = json.load(open(s + "/palette.json"))["fonts"]
 assert {k: p[k] for k in ("collection", "ui", "display", "mono")} == {"collection": "geist", "ui": "Geist", "display": "Geist", "mono": "GeistMono Nerd Font"}, p
-assert p["all"]["inter"]["display"] == "Inter Display" and set(p["all"]) == {"inter", "geist", "iosevka"}, p["all"]
+assert p["all"]["inter"]["display"] == "Inter Display" and set(p["all"]) == {"inter", "geist", "iosevka", "ubuntu", "3270"}, p["all"]
 ' "$STATE"
 	# fontconfig: what browsers and anything asking for sans-serif or monospace get, linked into place
 	[ "$(readlink "$XDG_CONFIG_HOME/fontconfig/fonts.conf")" = "$STATE/fontconfig.conf" ]

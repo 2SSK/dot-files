@@ -48,7 +48,7 @@ HangingPanel {
 					x: index * (tiles.tile + tiles.gap)
 					width: tiles.tile
 					height: tiles.height
-					radius: Theme.radiusPanel
+					radius: Theme.radiusCard
 					color: armed ? Qt.tint(Theme.surface, Qt.alpha(Theme.error, 0.28)) : Theme.surface
 					clip: true
 
@@ -88,21 +88,33 @@ HangingPanel {
 						}
 					}
 
-					// the countdown, filling along the tile's foot over the 3 s
+					// the countdown: a rounded track inset in the tile's foot, filling over the 3 s (inside the
+					// corners, so it never pokes past the tile's round edge)
 					Rectangle {
-						anchors.bottom: parent.bottom
-						height: 4
-						color: Theme.error
-						width: 0
-
-						NumberAnimation on width {
-							running: action.armed
-							from: 0
-							to: action.width
-							duration: 3000
-						}
+						id: track
 
 						visible: action.armed
+						anchors.bottom: parent.bottom
+						anchors.bottomMargin: 10
+						anchors.horizontalCenter: parent.horizontalCenter
+						width: parent.width - 2 * Math.max(14, Theme.radiusCard)
+						height: 4
+						radius: 2
+						color: Theme.overlay
+
+						Rectangle {
+							height: parent.height
+							radius: parent.radius
+							color: Theme.error
+							width: 0
+
+							NumberAnimation on width {
+								running: action.armed
+								from: 0
+								to: track.width
+								duration: 3000
+							}
+						}
 					}
 
 					MouseArea {
@@ -118,7 +130,7 @@ HangingPanel {
 				x: Panel.selected * (tiles.tile + tiles.gap)
 				width: tiles.tile
 				height: tiles.height
-				radius: Theme.radiusPanel
+				radius: Theme.radiusCard
 				color: Qt.alpha(Theme.primary, 0.14)
 				border.width: 1
 				border.color: Qt.alpha(Theme.primary, 0.26)

@@ -58,6 +58,9 @@ Scope {
 	// the picture itself, not the link to it: images are cached by their address, and the link's
 	// would keep showing the wallpaper before last
 	readonly property string wallpaperSource: Wallpaper.current ? "file://" + Wallpaper.current : ""
+	// the clock, date and field's ink: white over a dark blurred picture, the theme's text on a light
+	// theme (ink's paper), where white would vanish
+	readonly property color ink: Theme.light ? Theme.fg : "white"
 
 	// the wallpaper, decoded before any lock (and kept), so the lock's own copy is ready on its first
 	// frame rather than popping in a moment after
@@ -185,6 +188,22 @@ Scope {
 					easing.type: Theme.curve
 				}
 
+				// the theme's own backdrop under the picture: what shows with no wallpaper set (a new
+				// machine, the VM), a soft fall from the page's colour to the bar's, never a flat grey
+				Rectangle {
+					anchors.fill: parent
+					gradient: Gradient {
+						GradientStop {
+							position: 0
+							color: Theme.page
+						}
+						GradientStop {
+							position: 1
+							color: Theme.level(2)
+						}
+					}
+				}
+
 				Image {
 					id: wallpaper
 
@@ -257,7 +276,7 @@ Scope {
 							id: clockText
 
 							text: Qt.formatTime(clock.date, "HH:mm")
-							color: "white"
+							color: root.ink
 							font.family: Theme.fontHeading
 							font.weight: Font.Medium
 							font.pixelSize: 112
@@ -278,7 +297,7 @@ Scope {
 							id: dateText
 
 							text: Qt.formatDate(clock.date, "dddd, d MMMM")
-							color: Qt.alpha("white", 0.8)
+							color: Qt.alpha(root.ink, 0.8)
 							font.pixelSize: 15
 							font.weight: Font.DemiBold
 						}
@@ -305,10 +324,10 @@ Scope {
 
 							width: parent.width
 							height: parent.height
-							radius: height / 2
-							color: Qt.alpha("white", input.activeFocus && root.password ? 0.16 : 0.11)
+							radius: Theme.radiusCard
+							color: Qt.alpha(root.ink, input.activeFocus && root.password ? 0.16 : 0.11)
 							border.width: 1
-							border.color: root.error ? Theme.error : root.ok ? Theme.success : input.activeFocus && root.password ? Qt.alpha(Theme.primary, 0.85) : Qt.alpha("white", 0.2)
+							border.color: root.error ? Theme.error : root.ok ? Theme.success : input.activeFocus && root.password ? Qt.alpha(Theme.primary, 0.85) : Qt.alpha(root.ink, 0.2)
 
 							Behavior on color {
 								enabled: !Theme.switching
@@ -334,7 +353,8 @@ Scope {
 								horizontalAlignment: TextInput.AlignLeft
 								echoMode: TextInput.Password
 								passwordCharacter: "•"
-								color: "white"
+								clip: true // a long password scrolls inside the field, never past its edge
+								color: root.ink
 								font.family: Theme.fontSans
 								font.hintingPreference: Theme.hinting
 								font.weight: Theme.textWeight
@@ -357,7 +377,7 @@ Scope {
 								anchors.verticalCenter: parent.verticalCenter
 								visible: !root.password
 								text: root.checking ? "Checking…" : "Password"
-								color: Qt.alpha("white", 0.6)
+								color: Qt.alpha(root.ink, 0.6)
 								font.weight: Font.DemiBold
 							}
 
@@ -366,7 +386,7 @@ Scope {
 								anchors.rightMargin: 16
 								anchors.verticalCenter: parent.verticalCenter
 								glyph: Icons.g(root.ok ? "check" : "lock")
-								color: root.ok ? Theme.success : Qt.alpha("white", 0.65)
+								color: root.ok ? Theme.success : Qt.alpha(root.ink, 0.65)
 								font.pixelSize: 18
 								scale: root.ok ? 1.15 : 1
 

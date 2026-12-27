@@ -14,6 +14,8 @@ import qs.widgets
 Column {
 	id: root
 
+	readonly property string fill: "home" // as tall as Home, as every page is (ControlCenter)
+
 	property string view: "calendar"
 	readonly property string title: view === "calendar" ? "Calendar" : "Reminders & alarms"
 	readonly property var actions: [
