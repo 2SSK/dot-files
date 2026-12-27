@@ -25,6 +25,8 @@ opt.clipboard:append("unnamedplus")
 opt.splitright = true
 opt.splitbelow = true
 
+vim.o.winborder = "rounded" -- every floating window: hover, signature help, diagnostics
+
 
 -- No remote plugins in Python, Ruby, Perl or Node: skip their providers (Python's alone took
 -- ~150 ms at startup)

@@ -61,11 +61,11 @@ Singleton {
 				property bool frame: true // the bar carried on round the screen as a frame (Frame.qml)
 				property bool capsules: true
 				property string position: "top" // top, bottom, left or right
-				property int size: 44
+				property int size: 36
 				property real opacity: 0.85
 				property var left: ["workspaces", "scratchpad"]
 				property var center: ["clock"]
-				property var right: ["stats", "tray", "battery", "notifications", "power"]
+				property var right: ["stats", "tray", "battery"]
 			}
 			property JsonObject fonts: JsonObject {
 				property real scale: 1.15 // the shell's text against its base sizes

@@ -222,7 +222,7 @@ Workspaces are Roman-numeral chips for the ones in use on that screen (VI–X on
 monitor has I–V), as OgloTheNerd's bar draws them: each a chip a shade lighter than the bar, the
 current one inverted (filled in the text colour, its numeral dark), one showing on another screen
 outlined, an urgent one red. The clock reads `08:30 · sun, 20 Dec 2026` (an event coming up takes
-the date's place). `stats` is CPU and memory as chips, `CPU 12%` `MEM 41%`, their colour the level:
+the date's place). `stats` is CPU and memory as chips, an icon and the number in the text colour, the chip's colour the level:
 normal, amber from medium (CPU 50%, memory 70%), red from alert (80%, 85%); the heat joins them
 only while it runs hot. After the workspaces, the scratchpad's window count while it holds any; a click shows or
 hides it. The scratchpad is one floating workspace (`desktop scratch`): `$mod+Shift+Return` adds the

@@ -45,10 +45,14 @@ copied to the state dir.
 
 ## Look
 
-- Colours from the desktop palette; transparent background.
+- Colours from the desktop palette; transparent background. Built once per palette and saved in
+  `~/.cache/nvim/desktop-colors-*.lua`; later starts read that. Lua modules are byte-compiled and
+  cached (`vim.loader`).
+- Every floating window has rounded borders (`winborder`).
 - Statusline: file icon and path, `[+]` when unsaved; diagnostics and `line/lines` on
-  the right. The mode shows in the command line, as in Vim.
-- Tabline (always shown): icon and name per tab, the current one bold in the theme's colour.
+  the right, on one solid background (the theme's surface). The mode shows in the command line, as in Vim.
+- Tabline (with 2+ open files): icon and name per file, the current one bold in the theme's colour;
+  `tab n/N` on the right with 2+ tabs.
 - Only the indent line of the scope under the cursor is drawn; folds show an arrow in the fold
   column.
 - Notifications as pop-ups, prompts in floating windows, a start dashboard.

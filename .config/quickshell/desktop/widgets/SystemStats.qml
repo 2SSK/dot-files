@@ -36,9 +36,9 @@ Line {
 
 	Repeater {
 		model: [
-			{ glyph: "cpu", accent: Theme.primary, value: Math.round(Stats.cpu * 100) + "%", level: root.level(Stats.cpu, 0.5, 0.8) },
-			{ glyph: "device-sd-card", accent: Theme.secondary, value: Math.round(Stats.mem * 100) + "%", level: root.level(Stats.mem, 0.7, 0.85) },
-			...(Stats.tempHot ? [{ glyph: "flame", accent: Theme.error, value: Math.round(Stats.temp) + "°C", level: "alert" }] : [])
+			{ glyph: "cpu", value: Math.round(Stats.cpu * 100) + "%", level: root.level(Stats.cpu, 0.5, 0.8) },
+			{ glyph: "device-sd-card", value: Math.round(Stats.mem * 100) + "%", level: root.level(Stats.mem, 0.7, 0.85) },
+			...(Stats.tempHot ? [{ glyph: "flame", value: Math.round(Stats.temp) + "°C", level: "alert" }] : [])
 		]
 
 		delegate: Rectangle {
@@ -72,10 +72,10 @@ Line {
 				horizontalItemAlignment: Grid.AlignHCenter
 				verticalItemAlignment: Grid.AlignVCenter
 
-				// the icon in the theme's accent for it (CPU the main colour, memory the second)
+				// the icon as the number: the text colour, the level's colour only when it's up
 				Glyph {
 					glyph: Icons.g(chip.modelData.glyph)
-					color: chip.modelData.level === "normal" ? chip.modelData.accent : reading.tint
+					color: reading.tint
 					font.pixelSize: Theme.barIconSize - 2
 				}
 

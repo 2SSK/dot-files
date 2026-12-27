@@ -3,6 +3,7 @@
 local M = {}
 
 local state = (vim.env.XDG_STATE_HOME or (vim.env.HOME .. "/.local/state")) .. "/desktop/theme/palette.json"
+M.path = state
 
 -- { background, palette (base00..base0F), ui (the theme's roles) }, or nil without a theme
 function M.read()
@@ -23,6 +24,60 @@ function M.read()
 		},
 		ui = u,
 	}
+end
+
+-- The colour scheme's saved highlights (colors/desktop.lua): load() sets them if they're saved for
+-- this palette and this colour scheme; save() writes the current ones, dropping older saves.
+function M.cache()
+	local function read(path)
+		local f = io.open(path, "rb")
+		if not f then
+			return ""
+		end
+		local text = f:read("*a")
+		f:close()
+		return text
+	end
+	local dir = vim.fn.stdpath("cache")
+	local source = vim.api.nvim_get_runtime_file("colors/desktop.lua", false)[1] or ""
+	local key = vim.fn.sha256(read(state) .. read(source)):sub(1, 16)
+	local file = dir .. "/desktop-colors-" .. key .. ".lua"
+	local C = {}
+
+	function C.load()
+		local chunk = loadfile(file)
+		if not chunk then
+			return false
+		end
+		vim.cmd.highlight("clear")
+		chunk()
+		return true
+	end
+
+	function C.save()
+		local lines = {
+			"-- saved by config/theme.lua: the desktop colour scheme's highlights for one palette",
+			"vim.o.background = " .. ("%q"):format(vim.o.background),
+			"local h = vim.api.nvim_set_hl",
+		}
+		for name, spec in pairs(vim.api.nvim_get_hl(0, {})) do
+			lines[#lines + 1] = ("h(0, %q, %s)"):format(name, vim.inspect(spec, { newline = "", indent = "" }))
+		end
+		for i = 0, 15 do
+			local color = vim.g["terminal_color_" .. i]
+			if color then
+				lines[#lines + 1] = ("vim.g.terminal_color_%d = %q"):format(i, color)
+			end
+		end
+		lines[#lines + 1] = 'vim.g.colors_name = "desktop"'
+		vim.fn.mkdir(dir, "p")
+		for _, old in ipairs(vim.fn.glob(dir .. "/desktop-colors-*.lua", true, true)) do
+			os.remove(old)
+		end
+		vim.fn.writefile(lines, file)
+	end
+
+	return C
 end
 
 function M.apply()

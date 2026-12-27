@@ -16,7 +16,28 @@ local function icon_for(name)
 end
 
 -- Statusline: icon, file and [+] when it has unsaved changes on the left; diagnostics and
--- line/lines on the right. The mode shows in the command line.
+-- line/lines on the right, on one solid background (colors/desktop.lua). The mode shows in the
+-- command line.
+
+-- the file icon's colour on the statusline's background: a group per icon colour, made once
+local on_bar = {}
+vim.api.nvim_create_autocmd("ColorScheme", {
+	group = vim.api.nvim_create_augroup("statusline-icons", { clear = true }),
+	callback = function()
+		on_bar = {}
+	end,
+})
+local function bar_hl(group)
+	if not on_bar[group] then
+		local name = "StatusLineIcon" .. group
+		vim.api.nvim_set_hl(0, name, {
+			fg = vim.api.nvim_get_hl(0, { name = group, link = false }).fg,
+			bg = vim.api.nvim_get_hl(0, { name = "StatusLine", link = false }).bg,
+		})
+		on_bar[group] = name
+	end
+	return on_bar[group]
+end
 local diagnostic_parts = {
 	{ "StatusLineError", "\u{f057}" },
 	{ "StatusLineWarn", "\u{f071}" },
@@ -30,7 +51,7 @@ function _G.MinimalStatusline()
 	local name = escape(path == "" and "[No Name]" or vim.fn.fnamemodify(path, ":~:."))
 	local modified = vim.bo[buf].modified
 	local icon, icon_hl = icon_for(vim.fn.fnamemodify(path, ":t"))
-	local left = " " .. hl(icon_hl, icon .. " ") .. hl("StatusLineFile", name)
+	local left = hl("StatusLine", " ") .. hl(bar_hl(icon_hl), icon .. " ") .. hl("StatusLineFile", name)
 		.. (modified and hl("StatusLineModified", " [+]") or "") .. hl("StatusLine", "%h%r")
 
 	local right = {}

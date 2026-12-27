@@ -18,5 +18,5 @@ Readout {
 	glyph: Icons.g(charging ? "battery-charging" : ["battery", "battery-1", "battery-2", "battery-3", "battery-4"][Math.round(percent / 25)])
 	value: Math.round(percent) + "%"
 	widest: "100%"
-	tint: low ? Theme.error : charging ? Theme.success : Theme.fg
+	tint: low ? Theme.error : charging ? Theme.success : Theme.fg // colour only when it's charging (the theme's green) or low
 }

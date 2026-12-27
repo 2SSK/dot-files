@@ -1,4 +1,5 @@
 -- Neovim: built-in plugin manager (vim.pack), statusline, tabline, folds and sessions; see docs/nvim.md
+vim.loader.enable() -- byte-compiled Lua modules, cached
 require("core.options")
 require("core.keymaps")
 require("core.terminal")

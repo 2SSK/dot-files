@@ -17,11 +17,9 @@
         "position": "top",
         "right": [
             "stats",
-            "battery",
-            "notifications",
-            "power"
+            "battery"
         ],
-        "size": 44
+        "size": 36
     },
     "brightness": {
         "step": 5
@@ -38,7 +36,7 @@
     },
     "fonts": {
         "barWeight": 600,
-        "collection": "iosevka",
+        "collection": "geist",
         "scale": 1.15,
         "weight": 500
     },
