@@ -82,7 +82,7 @@ Rectangle {
 			delegate: Rectangle {
 				required property string modelData
 
-				anchors.verticalCenter: parent.verticalCenter
+				y: 1 // centred on the 12 px swatch (a Row's repeated child can't anchor: no parent yet)
 				width: 10
 				height: 10
 				radius: 5

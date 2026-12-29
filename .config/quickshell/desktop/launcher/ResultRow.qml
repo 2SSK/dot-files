@@ -23,7 +23,29 @@ Item {
 	readonly property bool folder: path.endsWith("/")
 	readonly property string fileName: Format.fileName(path.replace(/\/$/, ""))
 	readonly property string ext: fileName.includes(".") ? fileName.slice(fileName.lastIndexOf(".") + 1).toLowerCase() : ""
-	readonly property string kind: folder ? "folder" : /^(png|jpe?g|webp|gif|svg)$/.test(ext) ? "photo" : ext === "pdf" ? "file-type-pdf" : /^(md|txt|org|rst|)$/.test(ext) ? "file-text" : "file-code"
+	// a file's icon from the icon theme (Tela's mimetypes), by its extension, as apps get theirs
+	readonly property var mimeIcons: [
+		[/^(png|jpe?g|webp|gif|svg|bmp|avif|heic|tiff?|ico)$/, "image-x-generic"],
+		[/^(mp4|mkv|webm|mov|avi|m4v)$/, "video-x-generic"],
+		[/^(mp3|flac|ogg|opus|wav|m4a|aac)$/, "audio-x-generic"],
+		[/^pdf$/, "application-pdf"],
+		[/^(md|markdown)$/, "text-markdown"],
+		[/^(sh|bash|zsh|fish)$/, "text-x-script"],
+		[/^py$/, "text-x-python"],
+		[/^go$/, "text-x-go"],
+		[/^(c|h|cc|cpp|hpp|cxx)$/, "text-x-csrc"],
+		[/^(js|mjs|cjs|ts|tsx|jsx)$/, "application-javascript"],
+		[/^json$/, "application-json"],
+		[/^html?$/, "text-html"],
+		[/^(zip|tar|gz|tgz|xz|zst|bz2|7z|rar)$/, "application-x-archive"],
+		[/^(deb|rpm|appimage|iso|img)$/, "package-x-generic"],
+		[/^(docx?|odt|rtf)$/, "x-office-document"],
+		[/^(xlsx?|ods|csv|tsv)$/, "x-office-spreadsheet"],
+		[/^(pptx?|odp)$/, "x-office-presentation"],
+		[/^(ttf|otf|woff2?)$/, "font-x-generic"],
+		[/^(db|sqlite3?)$/, "application-x-sqlite3"]
+	]
+	readonly property string mimeIcon: folder ? "folder" : (mimeIcons.find(m => m[0].test(ext)) ?? [null, "text-x-generic"])[1]
 
 	width: ListView.view.width
 	height: 50
@@ -43,19 +65,19 @@ Item {
 	IconImage {
 		id: icon
 
-		visible: row.app
+		visible: !row.convert
 		x: 12
 		anchors.verticalCenter: parent.verticalCenter
 		implicitSize: 30
-		source: row.app ? Quickshell.iconPath(row.modelData.icon, "application-x-executable") : ""
+		source: row.app ? Quickshell.iconPath(row.modelData.icon, "application-x-executable") : row.path ? Quickshell.iconPath(row.mimeIcon, "text-x-generic") : ""
 		asynchronous: true
 	}
 
 	Glyph {
-		visible: !row.app
+		visible: row.convert // a time or a sum: a glyph; apps and files have their icon theme's icons
 		x: 16
 		anchors.verticalCenter: parent.verticalCenter
-		glyph: Icons.g(row.convert ? (row.modelData.glyph ?? "clock-hour-4") : row.kind)
+		glyph: Icons.g(row.modelData?.glyph ?? "clock-hour-4")
 		font.pixelSize: 20
 		color: Theme.primary
 	}

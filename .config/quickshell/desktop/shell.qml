@@ -1,6 +1,9 @@
 //@ pragma NativeTextRendering
+//@ pragma IconTheme Tela-circle-blue
 // The desktop shell (qs -c desktop): one bar per screen, and the panels that hang from it.
-// The pragma above uses fontconfig hinting; Qt Quick's distance-field glyphs look soft at bar sizes.
+// The icon theme is named here: Quickshell (Qt 6) doesn't read qt5ct's, so themed app and file
+// icons came out as a missing-icon checkerboard. The text pragma uses fontconfig hinting; Qt Quick's
+// distance-field glyphs look soft at bar sizes.
 import QtQuick
 import Quickshell
 import Quickshell.Services.Polkit

@@ -22,7 +22,12 @@
 #                                 .local: settings and app caches) and dependency folders aren't
 #                                 searched unless you type their path; fd's ignore file
 #                                 (~/.config/fd/ignore) leaves out more, such as tool data in ~/go.
+#                                 Files you picked (opened or copied from here) come first, the most
+#                                 and the latest picked first; with no query, they're listed before
+#                                 the recently changed ones.
 set -euo pipefail
+
+picks="${XDG_STATE_HOME:-$HOME/.local/state}/desktop/file-picks" # "time<TAB>path" per pick, the last 500
 
 usage() {
 	echo "usage: desktop file open|file|path|content <file> | find [query]" >&2
@@ -51,20 +56,61 @@ editable() { # <mime type>
 	esac
 }
 
+# a pick: remembered, so it comes first next time (the history kept to its last 500)
+remember() { # <path>
+	mkdir -p "${picks%/*}"
+	printf '%s\t%s\n' "$(date +%s)" "$1" >>"$picks"
+	if (($(wc -l <"$picks") > 500)); then tail -n 500 "$picks" >"$picks.new" && mv "$picks.new" "$picks"; fi
+}
+
+# stdin: paths in their order; out: the picked ones first, by how often and how lately (a pick counts
+# less as it ages: half after a week), then the rest as they came. A folder matches with or without /.
+rank() {
+	awk -v f="$picks" -v now="$(date +%s)" 'BEGIN {
+		FS = "\t"
+		while ((getline line < f) > 0) { split(line, a, "\t"); score[a[2]] += 1 / (1 + (now - a[1]) / 604800) }
+	} { k = $0; sub(/\/$/, "", k); printf "%.6f\t%d\t%s\n", (k in score ? score[k] : 0), NR, $0 }' |
+		sort -t $'\t' -k1,1gr -k2,2n | cut -f3-
+}
+
+# the files picked that are still there, the most and the latest picked first (folders end in /)
+picked() {
+	[[ -s $picks ]] || return 0
+	cut -f2- "$picks" | awk '!seen[$0]++' | while IFS= read -r f; do
+		if [[ -d $f ]]; then echo "$f/"; elif [[ -e $f ]]; then echo "$f"; fi
+	done | rank
+}
+
+# <list> <folder> [fd arguments...]: the folder's paths into the list (each beside its name, a
+# folder's without its /: the name is matched, the path kept), swapped in whole
+build() {
+	local list=$1 dir=$2
+	shift 2
+	(cd "${dir:-/}" && fd --exclude node_modules --exclude __pycache__ --exclude target "$@" . 2>/dev/null) |
+		awk '{ n = $0; sub(/\/$/, "", n); sub(/.*\//, "", n); print n "\t" $0 }' >"$list.new.$$" || true
+	mv "$list.new.$$" "$list"
+}
+
 # <folder> [query] [fd arguments...]: what's under the folder whose name holds every word of the
 # query (fzf --exact on the name alone), names starting with it first; the folder in front. Dependency
-# folders are left out; dot-folders too, unless --hidden. A folder's list is kept 2 minutes (in
-# memory, under $XDG_RUNTIME_DIR), so typing filters it rather than rescanning.
+# folders are left out; dot-folders too, unless --hidden. A folder's list is kept (in memory, under
+# $XDG_RUNTIME_DIR), so typing filters it rather than rescanning; one older than 2 minutes answers at
+# once while it's listed again behind (one listing at a time), so a search never waits for fd but
+# the first.
 search() {
 	local dir=${1%/} query=$2 list
 	shift 2
 	list="${XDG_RUNTIME_DIR:-/tmp}/desktop/files/$(printf '%s ' "$dir" "$@" | md5sum | cut -c1-16)"
-	if [[ ! -s $list || $(($(date +%s) - $(stat -c %Y "$list"))) -ge 120 ]]; then
-		mkdir -p "${list%/*}"
-		# each path beside its name (a folder's without its /): the name is matched, the path kept
-		(cd "${dir:-/}" && fd --exclude node_modules --exclude __pycache__ --exclude target "$@" . 2>/dev/null) |
-			awk '{ n = $0; sub(/\/$/, "", n); sub(/.*\//, "", n); print n "\t" $0 }' >"$list.new" || true
-		mv "$list.new" "$list"
+	mkdir -p "${list%/*}"
+	if [[ ! -s $list ]]; then
+		build "$list" "$dir" "$@"
+	elif (($(date +%s) - $(stat -c %Y "$list") >= 120)); then
+		# a lock left by a listing that died is taken back after a minute
+		[[ ! -d $list.lock || $(($(date +%s) - $(stat -c %Y "$list.lock"))) -lt 60 ]] || rmdir "$list.lock" 2>/dev/null || true
+		if mkdir "$list.lock" 2>/dev/null; then
+			# its own output: the launcher reads ours to the end, and mustn't wait for this
+			(build "$list" "$dir" "$@"; rmdir "$list.lock") </dev/null >/dev/null 2>&1 &
+		fi
 	fi
 	if [[ -z $query ]]; then
 		cut -f2- "$list"
@@ -73,9 +119,15 @@ search() {
 	fi | sed "s|^\./||; s|^|$dir/|"
 }
 
-recent() { # your files changed lately, newest first; meanwhile your files' list, for the first word
+recent() { # the files you picked, then your files changed lately, newest first; meanwhile your
+	# files' list, for the first word
 	(search "$HOME" "" >/dev/null 2>&1 &)
-	search "$HOME" "" --type f --changed-within 7d | tr '\n' '\0' | xargs -0r stat -c '%Y %n' | sort -rn | cut -d' ' -f2-
+	local used
+	used="$(picked)"
+	[[ -z $used ]] || printf '%s\n' "$used"
+	# (a file deleted since the list was made is skipped, quietly)
+	search "$HOME" "" --type f --changed-within 7d | tr '\n' '\0' | { xargs -0r stat -c '%Y %n' 2>/dev/null || true; } | sort -rn | cut -d' ' -f2- |
+		grep -vxF -f <(printf '%s\n' "$used") || true
 }
 
 find_files() { # [query]
@@ -95,7 +147,7 @@ find_files() { # [query]
 	/*/*) in_folder ;;
 	/*) search / "${query#/}" --hidden --max-depth 2 ;; # /e: from the top
 	*) search "$HOME" "$query" ;;
-	esac | head -60
+	esac | if [[ -z $query || $query == "$HOME" || $query == "$HOME/" ]]; then cat; else rank; fi | head -60
 }
 
 if [[ ${1:-} == find ]]; then
@@ -108,6 +160,7 @@ action=$1
 [[ -e $2 ]] || { echo "desktop file: no such file: $2" >&2 && exit 1; }
 file="$(realpath -- "$2")"
 mime="$(file --brief --mime-type -- "$file")"
+remember "$file"
 
 case $action in
 open)

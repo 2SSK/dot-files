@@ -5,6 +5,7 @@
 setup() {
 	FILE="$BATS_TEST_DIRNAME/../.local/lib/desktop/bin/file"
 	export CALLS="$BATS_TEST_TMPDIR/calls" RUNNING=""
+	export XDG_STATE_HOME="$BATS_TEST_TMPDIR/state" # the picks history: never the real one
 	bin="$BATS_TEST_TMPDIR/bin" && mkdir -p "$bin"
 	for tool in kitty xdg-open brave firefox chromium; do
 		# shellcheck disable=SC2016 # expands when the fake runs
@@ -188,7 +189,13 @@ home_files() { # a home with your files, settings and app caches in dot-folders,
 	[[ $output != *todo-new.md* ]] # the list from a moment ago
 	find "$XDG_RUNTIME_DIR/desktop" -type f -exec touch -d '-3 minutes' {} +
 	run "$FILE" find todo
-	[[ $output == *todo-new.md* ]] # older than that: listed again
+	[[ $output != *todo-new.md* ]] # older than that: answered at once from the old list...
+	for _ in $(seq 50); do # ...while it's listed again behind
+		run "$FILE" find todo
+		[[ $output == *todo-new.md* ]] && break
+		sleep 0.1
+	done
+	[[ $output == *todo-new.md* ]]
 }
 
 @test "names match as Nautilus does: the words inside the name, not scattered letters or folder names" {
@@ -202,4 +209,33 @@ home_files() { # a home with your files, settings and app caches in dot-folders,
 	[ "$output" = "$HOME/work/reports/" ] # the folder, not the files in it
 	run "$FILE" find sal
 	[ "${lines[0]}" = "$HOME/work/sales-old.txt" ] # a name that starts with it comes first
+}
+
+@test "files you pick come first: in a search, and on their own with no query (then the recent ones)" {
+	home_files
+	mkdir -p "$HOME/a" && touch -d '-3 hours' "$HOME/a/todo-old.txt" && touch "$HOME/a/fresh.txt"
+	run "$FILE" find todo
+	[ "${lines[0]}" = "$HOME/notes/todo.md" ] # shortest name first, as before
+	"$FILE" path "$HOME/a/todo-old.txt" # picked (copied) once
+	run "$FILE" find todo
+	[ "${lines[0]}" = "$HOME/a/todo-old.txt" ]
+	run "$FILE" find
+	[ "${lines[0]}" = "$HOME/a/todo-old.txt" ] # used lately, before changed lately
+	[ "${lines[1]}" = "$HOME/a/fresh.txt" ]
+	[ "$(grep -c "todo-old.txt" <<<"$output")" -eq 1 ] # once, not again among the changed
+}
+
+@test "picks: the most picked first; a deleted file is dropped; the history stays short" {
+	home_files
+	mkdir -p "$HOME/a" && touch "$HOME/a/one.md" "$HOME/a/two.md"
+	"$FILE" path "$HOME/a/one.md"
+	"$FILE" path "$HOME/a/two.md" && "$FILE" path "$HOME/a/two.md"
+	run "$FILE" find
+	[ "${lines[0]}" = "$HOME/a/two.md" ] && [ "${lines[1]}" = "$HOME/a/one.md" ]
+	rm "$HOME/a/two.md"
+	run "$FILE" find
+	[ "${lines[0]}" = "$HOME/a/one.md" ]
+	for i in $(seq 600); do printf '%s\t%s\n' "$(date +%s)" "$HOME/a/one.md"; done >>"$XDG_STATE_HOME/desktop/file-picks"
+	"$FILE" path "$HOME/a/one.md"
+	[ "$(wc -l <"$XDG_STATE_HOME/desktop/file-picks")" -le 500 ]
 }
