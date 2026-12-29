@@ -4,6 +4,6 @@ gui:
   returnImmediately: true
   theme:
     activeBorderColor: ["#7aa2f7", bold]
-    inactiveBorderColor: ["#3b4261"]
-    selectedLineBgColor: ["#292e42"]
+    inactiveBorderColor: ["#3c4260"]
+    selectedLineBgColor: ["#2a2e41"]
     optionsTextColor: ["#7aa2f7"]

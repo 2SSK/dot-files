@@ -21,6 +21,9 @@ import tomllib
 from pathlib import Path
 from string import Template
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tune  # noqa: E402  (soothing and readable colours, tune.py beside this file)
+
 SHARE = Path(__file__).resolve().parents[2] / "share/desktop"
 THEMES = SHARE / "themes"
 TEMPLATES = SHARE / "templates"
@@ -33,12 +36,12 @@ ANSI = tuple(f"c{i}" for i in range(16))
 # a theme's [style]: the shape of the shell, sway and kitty. Colours may name a ui role ("surface")
 # or be hex; fonts left out come from the font collection.
 STYLE = {"bar": "bg", "pill": "primary", "on_pill": "on_primary", "bar_weight": 800, "font_scale": 1.0,
-         "radii": [8, 5, 2], "frame_width": 12, "panel_radius": 18, "border_width": 2, "window_radius": 10,
-         "gap_inner": 12, "gap_outer": 6,
+         "radii": [8, 5, 2], "frame_width": 12, "panel_radius": 18, "border_width": 2, "window_radius": 12,
+         "gap_inner": 16, "gap_outer": 0,  # 16 everywhere: between windows, and to the frame
          "shadow": "soft", "crt": False}
 SHADOWS = {  # SwayFX's shadow settings by kind
-    "soft": "shadows enable\nshadow_blur_radius 30\nshadow_offset 0 10\nshadow_color #00000059\n"
-            "shadow_inactive_color #00000026",  # a fine drop, lighter under the windows not in focus
+    "soft": "shadows enable\nshadow_blur_radius 22\nshadow_offset 0 6\nshadow_color #00000047\n"
+            "shadow_inactive_color #0000001f",  # a soft lift that stays inside the gap, lighter out of focus
     "hard": "shadows enable\nshadow_blur_radius 1\nshadow_offset 4 4\nshadow_color #000000ff\n"
             "shadow_inactive_color #000000aa",
     "none": "shadows disable",
@@ -170,6 +173,9 @@ def variables(theme, family, mode, state):
     st = style(theme, mode)
     values.update({"border_width": st["border_width"], "window_radius": st["window_radius"],
                    "gap_inner": st["gap_inner"], "gap_outer": st["gap_outer"], "shadows": SHADOWS[st["shadow"]]})
+    for role, v in theme[mode].get("syntax", {}).items():
+        values[f"syn_{role}"] = v["fg"]
+        values[f"syn_{role}_style"] = "italic" if v["italic"] else ""
     for m in MODES:
         own = m if m in theme else mode  # a one-mode theme fills the other mode's names with its own
         for key, colour in {**theme[own]["ui"], **theme[own]["ansi"]}.items():
@@ -205,6 +211,7 @@ def render(family, mode, state):
         raise ThemeError(f"{family}: " + "; ".join(problems))
     if mode not in theme:  # a one-mode theme: its mode, whichever was asked for
         mode = modes_of(theme)[0]
+    theme = tune.tune(theme, modes_of(theme))  # soothing and readable, every mode
 
     state = Path(state)
     state.parent.mkdir(parents=True, exist_ok=True)
@@ -222,6 +229,7 @@ def render(family, mode, state):
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(Template((TEMPLATES / target).read_text()).substitute(values))
         palette = {"meta": theme["meta"], "mode": mode, "ui": theme[mode]["ui"], "ansi": theme[mode]["ansi"],
+                   "syntax": theme[mode]["syntax"],
                    # every collection too: the shell switches font the moment shell.json changes
                    "style": style(theme, mode),
                    "fonts": {**fonts(theme), "own": any(k.startswith("font_") for k in theme.get("style", {})),

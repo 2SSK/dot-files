@@ -43,6 +43,30 @@ c13 = "#f5c2e7"
 c14 = "#94e2d5"
 c15 = "#a6adc8"
 
+# official: catppuccin/nvim@0fc09c2 (mocha); a return or if in the
+# error red takes the keyword colour (red is for errors). The renderer softens and checks them.
+[dark.syntax]
+keyword = "#cba6f7"
+conditional = "#cba6f7"
+return = "#cba6f7"
+function = "#89b4fa"
+call = "#89b4fa"
+method = "#89b4fa"
+builtin = "#fab387"
+string = "#a6e3a1"
+escape = "#f5c2e7"
+type = "#f9e2af"
+type_builtin = "#cba6f7"
+constant = "#fab387"
+number = "#fab387"
+boolean = "#fab387"
+operator = "#89dceb"
+comment = "#9399b2"
+parameter = "#eba0ac"
+member = "#b4befe"
+tag = "#89b4fa"
+italic = ["conditional", "comment"]
+
 [light.ui]
 bg = "#eff1f5"
 bg_alt = "#e6e9ef"
@@ -78,3 +102,27 @@ c12 = "#1e66f5"
 c13 = "#ea76cb"
 c14 = "#179299"
 c15 = "#bcc0cc"
+
+# official: catppuccin/nvim@0fc09c2 (latte); a return or if in the
+# error red takes the keyword colour (red is for errors). The renderer softens and checks them.
+[light.syntax]
+keyword = "#8839ef"
+conditional = "#8839ef"
+return = "#8839ef"
+function = "#1e66f5"
+call = "#1e66f5"
+method = "#1e66f5"
+builtin = "#fe640b"
+string = "#40a02b"
+escape = "#ea76cb"
+type = "#df8e1d"
+type_builtin = "#8839ef"
+constant = "#fe640b"
+number = "#fe640b"
+boolean = "#fe640b"
+operator = "#04a5e5"
+comment = "#7c7f93"
+parameter = "#e64553"
+member = "#7287fd"
+tag = "#1e66f5"
+italic = ["conditional", "comment"]

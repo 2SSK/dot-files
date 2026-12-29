@@ -6,7 +6,7 @@ source = auto
 
 [color]
 gradient = 1
-gradient_color_1 = '#7dcfff'
-gradient_color_2 = '#7aa2f7'
-gradient_color_3 = '#bb9af7'
-gradient_color_4 = '#f7768e'
+gradient_color_1 = '#93cdf0'
+gradient_color_2 = '#85a4e2'
+gradient_color_3 = '#b8a0e4'
+gradient_color_4 = '#e58593'

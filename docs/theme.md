@@ -148,3 +148,21 @@ countdown below. It always uses the family's dark colours, so it never flashes b
 that isn't one of these links is moved to `~/.local/state/desktop/backup/theme/` first, never deleted.
 Don't save settings from the qt5ct/qt6ct windows: they would write into the rendered file, and the
 next `theme` overwrites it. Change the templates instead.
+
+## Soothing, readable colours
+
+Every theme is rendered through `.local/lib/desktop/tune.py` before its templates are filled, so
+kitty, tmux, Neovim, VSCodium, the shell and the rest all get the same tuned colours:
+
+- **Syntax:** each mode's `[<mode>.syntax]` table holds the theme's official Neovim syntax colours
+  (Ink and Ubuntu: chosen from their palette); a `return` or `if` in the error red takes the keyword
+  colour, so red is left to errors (Gruvbox keeps its red keywords). Neovim paints its code groups
+  from them over base16 (`colors/desktop.lua`); VSCodium uses them for TextMate and semantic tokens.
+- **Soothing:** colours softened to 75% saturation and the greys warmed a little towards amber;
+  "calm" highlighting folds types into the function colour and constants into the string colour.
+  A theme's `[style]` can set `softness`, `warmth` and `highlight` (`full` or `calm`).
+- **Readable:** every colour moves in lightness, hue kept, until it reads on the page: text 7:1,
+  muted text, code and terminal colours 4.5:1, comments and dim text 3.5:1 (tests check every theme).
+
+Windows: corner 12, a 16 px gap everywhere (between windows and to the frame), a soft shadow that
+stays inside the gap; the frame's inner corner is the window's plus the gap (28), so they run parallel.

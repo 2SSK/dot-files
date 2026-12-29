@@ -1,6 +1,12 @@
 #!/usr/bin/env bats
 # theme: the central theme selector. Fake pkill, xrdb and tmux record what would be reloaded.
 
+# a theme's ui colour as the renderer writes it (tuned: tune.py): tuned <family> <mode> <role>
+tuned() {
+	python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import theme_render as tr; t = tr.load(sys.argv[2]); print(tr.tune.tune(t, tr.modes_of(t))[sys.argv[3]]["ui"][sys.argv[4]])' \
+		"$BATS_TEST_DIRNAME/../.local/lib/desktop" "$@"
+}
+
 setup() {
 	# never the real login screen (system.sh shares their backgrounds and colours with us)
 	export DESKTOP_SDDM_DIR="$BATS_TEST_TMPDIR/no-sddm" DESKTOP_GRUB_DIR="$BATS_TEST_TMPDIR/no-grub"
@@ -55,7 +61,7 @@ signals() { cat "$BATS_TEST_TMPDIR/signals"; }
 	[ "$status" -eq 0 ]
 	[[ $(signals) == *"xrdb -merge $HOME/.Xresources"* ]]
 	[[ $(signals) == *"pkill -USR1 -x st"* ]]
-	grep -qx 'st.background: #282828' "$STATE/st.Xresources"
+	grep -qx "st.background: $(tuned gruvbox dark bg)" "$STATE/st.Xresources"
 }
 
 @test "set keeps the current mode when --mode is omitted" {
@@ -132,11 +138,11 @@ assert {t["family"] for t in themes} == {"catppuccin", "gruvbox", "ink", "kanaga
 	python3 -c '
 import sys, tomllib
 c = tomllib.load(open(sys.argv[1], "rb"))
-assert c["theme"]["custom"]["accent"] == "#89b4fa" and c["theme"]["custom"]["text"] == "#cdd6f4", c["theme"]
+assert c["theme"]["custom"]["accent"] == "#89b4fa" and c["theme"]["custom"]["text"] == sys.argv[2], c["theme"]
 k = c["keys"]
 assert k["prefix"] == "backtick" and k["split_vertical"] == "prefix+w" and k["split_horizontal"] == "prefix+s", k
 assert "ctrl+h" not in str(k).replace("prefix+ctrl+h", ""), "Ctrl+h without the prefix belongs to nvim"
-' "$XDG_CONFIG_HOME/herdr/config.toml"
+' "$XDG_CONFIG_HOME/herdr/config.toml" "$(tuned catppuccin dark fg)"
 	[[ $(signals) == *"herdr server reload-config"* ]]
 	ls "$XDG_STATE_HOME"/desktop/backup/theme/herdr/config.toml.* # the old one, moved aside
 	if [[ -x /usr/bin/herdr ]]; then # herdr's own check: every key valid, none bound twice
@@ -177,7 +183,7 @@ assert "ctrl+h" not in str(k).replace("prefix+ctrl+h", ""), "Ctrl+h without the 
 		[ "$(readlink "$HOME/.config/${link%%:*}")" = "$STATE/${link#*:}" ]
 	done
 	grep -q '@define-color accent_bg_color #7aa2f7;' "$HOME/.config/gtk-3.0/gtk.css"
-	grep -q -- '--window-bg-color: #1a1b26;' "$HOME/.config/gtk-4.0/gtk.css"
+	grep -q -- "--window-bg-color: $(tuned tokyonight dark bg);" "$HOME/.config/gtk-4.0/gtk.css"
 	grep -qx "color_scheme_path=$STATE/qt-colors.conf" "$HOME/.config/qt6ct/qt6ct.conf"
 	grep -qx 'icon_theme=Tela-circle-blue-dark' "$HOME/.config/qt5ct/qt5ct.conf"
 	grep -qx 'gtk-theme-name=adw-gtk3-dark' "$HOME/.config/gtk-4.0/settings.ini"
@@ -247,9 +253,9 @@ assert "ctrl+h" not in str(k).replace("prefix+ctrl+h", ""), "Ctrl+h without the 
 	[ ! -e "$DESKTOP_SDDM_DIR" ]
 	mkdir "$DESKTOP_SDDM_DIR"
 	run "$THEME" set kanagawa
-	grep -qx 'bg=#1f1f28' "$DESKTOP_SDDM_DIR/theme.conf"
+	grep -qx "bg=$(tuned kanagawa dark bg)" "$DESKTOP_SDDM_DIR/theme.conf"
 	run "$THEME" set catppuccin
-	! grep -qx 'bg=#1f1f28' "$DESKTOP_SDDM_DIR/theme.conf"
+	! grep -qx "bg=$(tuned kanagawa dark bg)" "$DESKTOP_SDDM_DIR/theme.conf"
 }
 
 @test "vim builds its colours from the palette, backgrounds transparent" {
@@ -258,7 +264,7 @@ assert "ctrl+h" not in str(k).replace("prefix+ctrl+h", ""), "Ctrl+h without the 
 	python3 "$BATS_TEST_DIRNAME/../.local/lib/desktop/theme_render.py" render tokyonight dark >/dev/null
 	run vim -Nu NONE -es --cmd "set rtp^=$BATS_TEST_DIRNAME/../.vim" -c 'set termguicolors' -c 'colorscheme desktop' \
 		-c 'redir! > /dev/stdout' -c 'hi Normal' -c 'hi Function' -c 'redir END' -c 'qa!'
-	[[ $output == *"Normal"*"guifg=#c0caf5"* && $output != *"Normal"*"guibg=#"* ]]
+	[[ $output == *"Normal"*"guifg=$(tuned tokyonight dark fg)"* && $output != *"Normal"*"guibg=#"* ]]
 	[[ $output == *"Function"*"guifg=#7aa2f7"* ]]
 }
 
@@ -278,8 +284,8 @@ boot_menu() { # the folder system.sh grub shares: its theme.txt and background a
 		[ "$(magick identify -format '%m %wx%h' "$DESKTOP_GRUB_DIR/background.png" 2>/dev/null)" = "PNG 1920x1080" ] && break
 		sleep 0.1
 	done
-	grep -q 'selected_item_color = "#cdd6f4"' "$DESKTOP_GRUB_DIR/theme.txt" # mocha's text, not latte's
-	grep -q 'item_color = "#a6adc8"' "$DESKTOP_GRUB_DIR/theme.txt"
+	grep -q "selected_item_color = \"$(tuned catppuccin dark fg)\"" "$DESKTOP_GRUB_DIR/theme.txt" # mocha's text, not latte's
+	grep -q "item_color = \"$(tuned catppuccin dark fg_muted)\"" "$DESKTOP_GRUB_DIR/theme.txt"
 	! grep -q '#4c4f69' "$DESKTOP_GRUB_DIR/theme.txt"
 	[ "$(magick identify -format '%m %wx%h' "$DESKTOP_GRUB_DIR/background.png")" = "PNG 1920x1080" ]
 	# a gradient from the background lightened toward the surface (centre) to it darkened (edges)

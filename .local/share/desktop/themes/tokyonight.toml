@@ -43,6 +43,30 @@ c13 = "#c7a9ff"
 c14 = "#a4daff"
 c15 = "#c0caf5"
 
+# official: folke/tokyonight.nvim@5909510 (night); a return or if in the
+# error red takes the keyword colour (red is for errors). The renderer softens and checks them.
+[dark.syntax]
+keyword = "#9d7cd8"
+conditional = "#bb9af7"
+return = "#9d7cd8"
+function = "#7aa2f7"
+call = "#7aa2f7"
+method = "#7aa2f7"
+builtin = "#2ac3de"
+string = "#9ece6a"
+escape = "#bb9af7"
+type = "#2ac3de"
+type_builtin = "#27a1b9"
+constant = "#ff9e64"
+number = "#ff9e64"
+boolean = "#ff9e64"
+operator = "#89ddff"
+comment = "#565f89"
+parameter = "#e0af68"
+member = "#73daca"
+tag = "#bb9af7"
+italic = ["keyword", "return", "comment"]
+
 [light.ui]
 bg = "#e1e2e7"
 bg_alt = "#d0d5e3"
@@ -78,3 +102,27 @@ c12 = "#358aff"
 c13 = "#a463ff"
 c14 = "#007ea8"
 c15 = "#3760bf"
+
+# official: folke/tokyonight.nvim@5909510 (day); a return or if in the
+# error red takes the keyword colour (red is for errors). The renderer softens and checks them.
+[light.syntax]
+keyword = "#7847bd"
+conditional = "#9854f1"
+return = "#7847bd"
+function = "#2e7de9"
+call = "#2e7de9"
+method = "#2e7de9"
+builtin = "#188092"
+string = "#587539"
+escape = "#9854f1"
+type = "#188092"
+type_builtin = "#4094a3"
+constant = "#b15c00"
+number = "#b15c00"
+boolean = "#b15c00"
+operator = "#006a83"
+comment = "#848cb5"
+parameter = "#8c6c3e"
+member = "#387068"
+tag = "#9854f1"
+italic = ["keyword", "return", "comment"]

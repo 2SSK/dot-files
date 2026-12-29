@@ -68,9 +68,20 @@ class Modes(unittest.TestCase):
         self.assertTrue(tr.lint(theme))
 
     def test_the_missing_mode_falls_back_to_the_one_there(self):
-        tr.render("ink", "dark", self.state)
-        self.assertEqual((self.state / "current").read_text(), "family=ink\nmode=light\n")
-        self.assertEqual(json.loads((self.state / "palette.json").read_text())["mode"], "light")
+        tr.render("ubuntu", "light", self.state)  # ubuntu is dark only
+        self.assertEqual((self.state / "current").read_text(), "family=ubuntu\nmode=dark\n")
+        self.assertEqual(json.loads((self.state / "palette.json").read_text())["mode"], "dark")
+
+    def test_ink_has_both_modes_paper_and_ink(self):
+        for mode in ("light", "dark"):
+            tr.render("ink", mode, self.state)
+            p = json.loads((self.state / "palette.json").read_text())
+            self.assertEqual(p["mode"], mode)
+            # the bar a shade off the page, the pill in the text's colour, in both
+            self.assertEqual((p["style"]["bar"], p["style"]["pill"]), (p["ui"]["surface"], p["ui"]["fg"]))
+            # every ANSI colour but black readable on the page (comments are c8, strings c11)
+            for i in range(1, 16):
+                self.assertGreaterEqual(tr.contrast(p["ansi"][f"c{i}"], p["ui"]["bg"]), 4.5, f"{mode} c{i}")
 
 
 class Style(unittest.TestCase):
@@ -87,9 +98,9 @@ class Style(unittest.TestCase):
         p = self.palette("tokyonight", "dark")
         st, ui = p["style"], p["ui"]
         self.assertEqual(st["radii"], [8, 5, 2])
-        self.assertEqual((st["frame_width"], st["panel_radius"], st["gap_inner"], st["gap_outer"]), (12, 18, 12, 6))
+        self.assertEqual((st["frame_width"], st["panel_radius"], st["gap_inner"], st["gap_outer"]), (12, 18, 16, 0))
         self.assertEqual((st["pill"], st["on_pill"], st["bar"]), (ui["primary"], ui["on_primary"], ui["bg"]))
-        self.assertEqual((st["border_width"], st["window_radius"], st["shadow"], st["crt"]), (2, 10, "soft", False))
+        self.assertEqual((st["border_width"], st["window_radius"], st["shadow"], st["crt"]), (2, 12, "soft", False))
 
     def test_roles_resolve_to_colours(self):
         p = self.palette("ink", "light")
@@ -113,15 +124,18 @@ class Style(unittest.TestCase):
         finally:
             (config / "shell.json").unlink()
 
-    def test_kitty_s_cursor_streaks_with_motion_blur_in_every_theme_retro_too(self):
+    def test_kitty_s_cursor_leaves_a_comet_tail_in_every_theme_retro_too(self):
         self.palette("gruvbox", "dark")
         state = self.state
         self.assertIn(f"custom_shaders {state}/kitty-cursor.pipeline", (state / "kitty.conf").read_text())
         for name in ("kitty-cursor.pipeline", "kitty-retro.pipeline"):
             text = (state / name).read_text()
-            self.assertIn("shaders cursor-trail-motion-blur", text, name)
-            self.assertNotIn("cursor-trail-particles", text, name)
+            self.assertIn("shaders cursor-trail-comet", text, name)
+            self.assertNotIn("cursor-trail-motion-blur", text, name)
         self.assertIn("var float WARP = 0.18", (state / "kitty-retro.pipeline").read_text())  # retro as it is
+        # the shader itself ships in the repo (kitty's config dir, shaders/), its licence kept
+        slang = (Path(tr.__file__).resolve().parents[3] / ".config/kitty/shaders/cursor-trail-comet.slang").read_text()
+        self.assertIn("GPLv3", slang)
 
     def test_the_frame_s_corner_runs_parallel_to_the_windows(self):
         # the frame's inner corner = a window's corner + the gap between them, so the curves are concentric
@@ -129,8 +143,10 @@ class Style(unittest.TestCase):
             st = self.palette(family, tr.modes_of(tr.load(family))[0])["style"]
             self.assertEqual(st["frame_radius"], st["window_radius"] + st["gap_inner"] + st["gap_outer"], family)
         conf = (self.state / "sway-style.conf").read_text()
-        self.assertIn("gaps inner 12", conf)
-        self.assertIn("gaps outer 6", conf)
+        self.assertIn("gaps inner 16", conf)  # 16 everywhere: between windows and to the frame
+        self.assertIn("gaps outer 0", conf)
+        self.assertIn("shadow_blur_radius 22", conf)  # "soft lift": inside the gap, not onto the frame
+        self.assertIn("shadow_offset 0 6", conf)
 
     def test_sway_follows_the_style(self):
         tr.render("ubuntu", "dark", self.state)
@@ -138,6 +154,47 @@ class Style(unittest.TestCase):
         self.assertIn("default_border pixel 2", conf)
         self.assertIn("corner_radius 12", conf)
         self.assertIn("shadows enable", conf)
+
+
+class Tuning(unittest.TestCase):
+    """Every theme rendered soothing (softened, a little warmer, calm highlighting) and readable."""
+
+    def setUp(self):
+        self.state = Path(tempfile.mkdtemp()) / "theme"
+
+    def each(self):
+        for family in FAMILIES:
+            for mode in tr.modes_of(tr.load(family)):
+                with self.subTest(family=family, mode=mode):
+                    tr.render(family, mode, self.state)
+                    yield family, mode, json.loads((self.state / "palette.json").read_text())
+
+    def test_text_and_terminal_colours_readable(self):
+        for family, mode, p in self.each():
+            ui, ansi = p["ui"], p["ansi"]
+            self.assertGreaterEqual(tr.contrast(ui["fg"], ui["bg"]), 7)
+            self.assertGreaterEqual(tr.contrast(ui["fg_muted"], ui["bg"]), 4.5)
+            for i in range(1, 16):
+                if mode == "light" and i in (7, 15):
+                    continue  # white on a light page isn't for reading
+                self.assertGreaterEqual(tr.contrast(ansi[f"c{i}"], ui["bg"]), 3.5 if i == 8 else 4.5, f"c{i}")
+
+    def test_syntax_readable_and_calm(self):
+        for family, mode, p in self.each():
+            syn, bg = p["syntax"], p["ui"]["bg"]
+            for role, v in syn.items():
+                self.assertGreaterEqual(tr.contrast(v["fg"], bg), 3.5 if role in ("comment", "punctuation") else 4.5, role)
+            self.assertEqual(syn["type"]["fg"], syn["function"]["fg"])  # calm: fewer colours
+            self.assertEqual(syn["constant"]["fg"], syn["string"]["fg"])
+            self.assertEqual(syn["variable"]["fg"], p["ui"]["fg"])
+            self.assertEqual(syn["punctuation"]["fg"], p["ui"]["fg_muted"])
+
+    def test_kitty_gets_the_readable_colours(self):
+        tr.render("tokyonight", "light", self.state)
+        p = json.loads((self.state / "palette.json").read_text())
+        kitty = (self.state / "kitty.conf").read_text()
+        self.assertIn(f"color1 {p['ansi']['c1']}", kitty)
+        self.assertIn(f"foreground {p['ui']['fg']}", kitty)
 
 
 class Render(unittest.TestCase):
@@ -150,7 +207,7 @@ class Render(unittest.TestCase):
         palette = json.loads((self.state / "palette.json").read_text())
         self.assertEqual(palette["meta"]["family"], "catppuccin")
         self.assertEqual(palette["mode"], "light")
-        self.assertEqual(palette["ui"]["bg"], "#eff1f5")
+        self.assertEqual(palette["ui"]["bg"], tr.tune.tune(tr.load("catppuccin"), ["light"])["light"]["ui"]["bg"])  # tuned
         self.assertEqual(len(palette["ansi"]), 16)
         # every template (top-level name), the palette and the marker; nothing else
         expected = {t.split("/")[0] for t in tr.targets()} | {"palette.json", "current", ".fingerprint"}
@@ -192,7 +249,8 @@ class Render(unittest.TestCase):
     def test_silicon_gets_a_code_theme_from_the_palette(self):
         tr.render("gruvbox", "dark", self.state)
         theme = (self.state / "silicon.tmTheme").read_text()
-        self.assertIn("<string>#282828</string>", theme)  # gruvbox dark bg
+        bg = json.loads((self.state / "palette.json").read_text())["ui"]["bg"]
+        self.assertIn(f"<string>{bg}</string>", theme)  # gruvbox dark bg, as tuned
         self.assertIn("<string>comment</string>", theme)
 
 
@@ -200,7 +258,7 @@ class Render(unittest.TestCase):
         tr.render("gruvbox", "dark", self.state)
         theme = json.loads((self.state / "opencode/themes/desktop.json").read_text())
         self.assertEqual(theme["theme"]["background"], "none")
-        self.assertEqual(theme["theme"]["text"], "#ebdbb2")
+        self.assertEqual(theme["theme"]["text"], json.loads((self.state / "palette.json").read_text())["ui"]["fg"])
 
     def test_unknown_family_or_mode(self):
         with self.assertRaises(tr.ThemeError):

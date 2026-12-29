@@ -44,6 +44,30 @@ c13 = "#938aa9"
 c14 = "#7aa89f"
 c15 = "#dcd7ba"
 
+# official: rebelot/kanagawa.nvim@bb85e4b (wave); a return or if in the
+# error red takes the keyword colour (red is for errors). The renderer softens and checks them.
+[dark.syntax]
+keyword = "#957fb8"
+conditional = "#957fb8"
+return = "#ff5d62"
+function = "#7e9cd8"
+call = "#7e9cd8"
+method = "#7e9cd8"
+builtin = "#7fb4ca"
+string = "#98bb6c"
+escape = "#c0a36e"
+type = "#7aa89f"
+type_builtin = "#7fb4ca"
+constant = "#ffa066"
+number = "#d27e99"
+boolean = "#ffa066"
+operator = "#c0a36e"
+comment = "#727169"
+parameter = "#b8b4d0"
+member = "#e6c384"
+tag = "#7fb4ca"
+italic = ["keyword", "conditional", "return", "comment"]
+
 [light.ui]
 bg = "#f2ecbc"
 bg_alt = "#e5ddb0"
@@ -79,3 +103,27 @@ c12 = "#6693bf"
 c13 = "#624c83"
 c14 = "#5e857a"
 c15 = "#43436c"
+
+# official: rebelot/kanagawa.nvim@bb85e4b (lotus); a return or if in the
+# error red takes the keyword colour (red is for errors). The renderer softens and checks them.
+[light.syntax]
+keyword = "#624c83"
+conditional = "#624c83"
+return = "#624c83"
+function = "#4d699b"
+call = "#4d699b"
+method = "#4d699b"
+builtin = "#6693bf"
+string = "#6f894e"
+escape = "#836f4a"
+type = "#597b75"
+type_builtin = "#6693bf"
+constant = "#cc6d00"
+number = "#b35b79"
+boolean = "#cc6d00"
+operator = "#836f4a"
+comment = "#8a8980"
+parameter = "#5d57a3"
+member = "#77713f"
+tag = "#6693bf"
+italic = ["keyword", "conditional", "return", "comment"]

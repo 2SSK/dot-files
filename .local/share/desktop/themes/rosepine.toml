@@ -43,6 +43,30 @@ c13 = "#c4a7e7"
 c14 = "#ebbcba"
 c15 = "#e0def4"
 
+# official: rose-pine/neovim@ff48305 (main); a return or if in the
+# error red takes the keyword colour (red is for errors). The renderer softens and checks them.
+[dark.syntax]
+keyword = "#31748f"
+conditional = "#31748f"
+return = "#31748f"
+function = "#ebbcba"
+call = "#ebbcba"
+method = "#c4a7e7"
+builtin = "#ebbcba"
+string = "#f6c177"
+escape = "#31748f"
+type = "#9ccfd8"
+type_builtin = "#9ccfd8"
+constant = "#f6c177"
+number = "#f6c177"
+boolean = "#ebbcba"
+operator = "#908caa"
+comment = "#908caa"
+parameter = "#c4a7e7"
+member = "#9ccfd8"
+tag = "#9ccfd8"
+italic = ["comment", "parameter"]
+
 [light.ui]
 bg = "#faf4ed"
 bg_alt = "#fffaf3"
@@ -78,3 +102,27 @@ c12 = "#56949f"
 c13 = "#907aa9"
 c14 = "#d7827e"
 c15 = "#575279"
+
+# official: rose-pine/neovim@ff48305 (dawn); a return or if in the
+# error red takes the keyword colour (red is for errors). The renderer softens and checks them.
+[light.syntax]
+keyword = "#286983"
+conditional = "#286983"
+return = "#286983"
+function = "#d7827e"
+call = "#d7827e"
+method = "#907aa9"
+builtin = "#d7827e"
+string = "#ea9d34"
+escape = "#286983"
+type = "#56949f"
+type_builtin = "#56949f"
+constant = "#ea9d34"
+number = "#ea9d34"
+boolean = "#d7827e"
+operator = "#797593"
+comment = "#797593"
+parameter = "#907aa9"
+member = "#56949f"
+tag = "#56949f"
+italic = ["comment", "parameter"]

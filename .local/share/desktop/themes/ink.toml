@@ -1,4 +1,4 @@
-# Ink: light only. Paper and ink after hayyoth's light look (hayyoth.org): a cream page, near-black
+# Ink: paper and ink. Light after hayyoth's light look (hayyoth.org): a cream page, near-black
 # text, two muted syntax hues (violet comments, brown strings) and one blue; soft shadows.
 # Every ANSI colour is at least 4.5:1 on the page.
 
@@ -52,3 +52,87 @@ c12 = "#1b5faf"
 c13 = "#7a4caa"
 c14 = "#16706f"
 c15 = "#3a3833"
+
+# hand-made from the theme's palette; the renderer softens and checks them
+[light.syntax]
+keyword = "#044c9f"
+conditional = "#044c9f"
+return = "#044c9f"
+function = "#1c1b19"
+call = "#1c1b19"
+method = "#1c1b19"
+builtin = "#0f6b6b"
+string = "#7a5a2e"
+escape = "#5f5a52"
+type = "#0f6b6b"
+type_builtin = "#0f6b6b"
+constant = "#855c00"
+number = "#855c00"
+boolean = "#855c00"
+operator = "#5f5a52"
+comment = "#5c4c9c"
+parameter = "#1c1b19"
+member = "#1c1b19"
+tag = "#044c9f"
+italic = ["comment"]
+
+# dark: the same page inverted, paper-coloured text on warm ink-black; violet comments, amber-brown
+# strings and one blue, lightened for the dark (every ANSI colour at least 4.5:1 on the page)
+[dark.ui]
+bg = "#191816"
+bg_alt = "#141311"
+surface = "#23211e"
+overlay = "#2e2b27"
+fg = "#e9e4d8"
+fg_muted = "#a8a193"
+primary = "#8fb3e6"
+on_primary = "#191816"
+secondary = "#b8a2e6"
+accent = "#d1a96b"
+success = "#9cc77a"
+warning = "#d9b05b"
+error = "#e8776c"
+border = "#3a3631"
+border_active = "#8fb3e6"
+selection = "#2c3a52"
+
+[dark.ansi]
+c0 = "#2e2b27"
+c1 = "#e8776c"
+c2 = "#9cc77a"
+c3 = "#d9b05b"
+c4 = "#8fb3e6"
+c5 = "#b8a2e6"
+c6 = "#7fc3c0"
+c7 = "#c9c2b4"
+c8 = "#a99ed6"
+c9 = "#f08a80"
+c10 = "#aed38f"
+c11 = "#d1a96b"
+c12 = "#a3c2ee"
+c13 = "#c8b5ee"
+c14 = "#95d1ce"
+c15 = "#e9e4d8"
+
+# hand-made from the theme's palette; the renderer softens and checks them
+[dark.syntax]
+keyword = "#8fb3e6"
+conditional = "#8fb3e6"
+return = "#8fb3e6"
+function = "#e9e4d8"
+call = "#e9e4d8"
+method = "#e9e4d8"
+builtin = "#7fc3c0"
+string = "#d1a96b"
+escape = "#a8a193"
+type = "#7fc3c0"
+type_builtin = "#7fc3c0"
+constant = "#d9b05b"
+number = "#d9b05b"
+boolean = "#d9b05b"
+operator = "#a8a193"
+comment = "#a99ed6"
+parameter = "#e9e4d8"
+member = "#e9e4d8"
+tag = "#8fb3e6"
+italic = ["comment"]

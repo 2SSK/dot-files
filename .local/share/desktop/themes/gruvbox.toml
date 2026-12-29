@@ -43,6 +43,30 @@ c13 = "#d3869b"
 c14 = "#8ec07c"
 c15 = "#fbf1c7"
 
+# official: ellisonleao/gruvbox.nvim@48262cd (dark (contrast medium/default)); a return or if in the
+# error red takes the keyword colour (red is for errors). The renderer softens and checks them.
+[dark.syntax]
+keyword = "#fb4934"
+conditional = "#fb4934"
+return = "#fb4934"
+function = "#b8bb26"
+call = "#b8bb26"
+method = "#b8bb26"
+builtin = "#fe8019"
+string = "#b8bb26"
+escape = "#fe8019"
+type = "#fabd2f"
+type_builtin = "#fabd2f"
+constant = "#d3869b"
+number = "#d3869b"
+boolean = "#d3869b"
+operator = "#fe8019"
+comment = "#928374"
+parameter = "#83a598"
+member = "#83a598"
+tag = "#fe8019"
+italic = ["string", "comment"]
+
 [light.ui]
 bg = "#fbf1c7"
 bg_alt = "#f9f5d7"
@@ -78,3 +102,27 @@ c12 = "#076678"
 c13 = "#8f3f71"
 c14 = "#427b58"
 c15 = "#282828"
+
+# official: ellisonleao/gruvbox.nvim@48262cd (light (contrast medium/default)); a return or if in the
+# error red takes the keyword colour (red is for errors). The renderer softens and checks them.
+[light.syntax]
+keyword = "#9d0006"
+conditional = "#9d0006"
+return = "#9d0006"
+function = "#79740e"
+call = "#79740e"
+method = "#79740e"
+builtin = "#af3a03"
+string = "#79740e"
+escape = "#af3a03"
+type = "#b57614"
+type_builtin = "#b57614"
+constant = "#8f3f71"
+number = "#8f3f71"
+boolean = "#8f3f71"
+operator = "#af3a03"
+comment = "#928374"
+parameter = "#076678"
+member = "#076678"
+tag = "#af3a03"
+italic = ["string", "comment"]

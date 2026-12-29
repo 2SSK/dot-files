@@ -23,6 +23,7 @@ function M.read()
 			base0C = a.c6, base0D = u.primary, base0E = u.secondary, base0F = a.c9,
 		},
 		ui = u,
+		syntax = p.syntax or {}, -- the theme's code colours, tuned by the renderer (role -> { fg, italic })
 	}
 end
 

@@ -52,3 +52,19 @@ cache() { ls "$XDG_CACHE_HOME"/nvim/desktop-colors*.lua 2>/dev/null; }
 	[ "$(hl StatusLineFile bg)" = "#223344" ]
 	[ "$(hl StatusLineError bg)" = "#223344" ]
 }
+
+@test "code in the theme's syntax colours: return as a keyword (not red), brackets as punctuation, comments italic" {
+	python3 - "$XDG_STATE_HOME/desktop/theme/palette.json" <<'PY'
+import json, sys
+p = json.load(open(sys.argv[1]))
+p["syntax"] = {"keyword": {"fg": "#7a00aa", "italic": True}, "return": {"fg": "#7a00aa", "italic": True},
+               "function": {"fg": "#0000cc", "italic": False}, "punctuation": {"fg": "#555555", "italic": False},
+               "comment": {"fg": "#666666", "italic": True}, "variable": {"fg": "#111111", "italic": False}}
+json.dump(p, open(sys.argv[1], "w"))
+PY
+	[ "$(hl @keyword.return fg)" = "#7a00aa" ]
+	[ "$(hl @punctuation.bracket fg)" = "#555555" ]
+	[ "$(hl @function.call fg)" = "#0000cc" ]
+	[ "$(hl @variable fg)" = "#111111" ]
+	nvim --headless -c "lua io.stdout:write(tostring(vim.api.nvim_get_hl(0, { name = 'Comment', link = false }).italic))" +qa 2>/dev/null | grep -qx true
+}
