@@ -8,3 +8,6 @@ detachhead.basedpyright          1.40.2
 ms-azuretools.vscode-containers  2.4.5
 redhat.vscode-yaml               2.1.2026101708
 llvm-vs-code-extensions.vscode-clangd  0.6.0
+# AI agents: Claude Code's chat (Alt+c, Alt+i) and opencode (Alt+o), keys in .config/VSCodium/User/keybindings.json
+Anthropic.claude-code            2.1.358
+sst-dev.opencode                 1.0.1

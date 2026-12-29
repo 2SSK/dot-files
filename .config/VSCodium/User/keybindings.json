@@ -3,6 +3,11 @@
 //   Alt+Shift+a   a new terminal                               Alt+h / Alt+l  the split to the left / right
 //   Alt+s         split the terminal                           Alt+e          terminal <-> editor (focus)
 //   Ctrl+Shift+w  close this terminal                          Alt+m          the terminal maximised, or back
+// The AI agents, on Alt too:
+//   Alt+c         the agents' sidebar (the secondary one: Claude Code, and any other agent's chat as
+//                 a tab beside it), shown or hidden; it comes back on the agent used last
+//   Alt+i         focus: the editor <-> the agents' sidebar (into it shows it)
+//   Alt+o         opencode, in a terminal tab (it has no chat view to put in the sidebar)
 // Ctrl+b the sidebar, Ctrl+p find a file, Ctrl+Shift+f search in files. And the nvim way through
 // lists: Ctrl+n/p in pickers and suggestions, j/k and a/A/r/d (new file, new folder, rename, delete)
 // in the file explorer, l opens; Ctrl+h/l back to the editor.
@@ -19,6 +24,10 @@
 	{ "key": "alt+e", "command": "workbench.action.terminal.focus", "when": "!terminalFocus" },
 	{ "key": "ctrl+shift+w", "command": "workbench.action.terminal.kill", "when": "terminalFocus" },
 	{ "key": "ctrl+h", "command": "workbench.action.focusActiveEditorGroup", "when": "terminalFocus" },
+	{ "key": "alt+c", "command": "workbench.action.toggleAuxiliaryBar" },
+	{ "key": "alt+i", "command": "workbench.action.focusActiveEditorGroup", "when": "auxiliaryBarFocus" },
+	{ "key": "alt+i", "command": "workbench.action.focusAuxiliaryBar", "when": "!auxiliaryBarFocus" },
+	{ "key": "alt+o", "command": "opencode.openTerminal" },
 	{ "key": "ctrl+b", "command": "workbench.action.toggleSidebarVisibility" },
 	{ "key": "ctrl+p", "command": "workbench.action.quickOpen", "when": "!inQuickOpen" },
 	{ "key": "ctrl+shift+f", "command": "workbench.action.findInFiles" },

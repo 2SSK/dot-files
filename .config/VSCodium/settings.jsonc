@@ -6,6 +6,8 @@
 	// look: nothing but the editor
 	"workbench.activityBar.location": "hidden",
 	"workbench.sideBar.location": "right",
+	// Claude Code's chat in the secondary sidebar (left, opposite the files): Alt+c shows or hides it
+	"claudeCode.preferredLocation": "sidebar",
 	"workbench.layoutControl.enabled": false,
 	"workbench.startupEditor": "none",
 	"workbench.tips.enabled": false,

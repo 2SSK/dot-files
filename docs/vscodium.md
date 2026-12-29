@@ -45,3 +45,15 @@ yanks go to the system clipboard, `x` and a visual `p` don't overwrite what you 
 
 In the file explorer: `j` / `k` move, `l` opens, `a` new file, `A` new folder, `r` rename, `d` delete,
 `Ctrl+l` back to the editor. `Ctrl+n` / `Ctrl+p` move through pickers and suggestions.
+
+## AI agents
+
+Claude Code (`Anthropic.claude-code`) and opencode (`sst-dev.opencode`), pinned in
+`packages/vscodium.txt`. Claude Code's chat opens in the secondary sidebar, opposite the files
+(`claudeCode.preferredLocation: sidebar`); it signs in with the same account as the `claude` CLI.
+
+| Key | Does |
+|---|---|
+| Alt+c | the agents' sidebar, shown or hidden: every agent with a chat (Claude Code, and Codex or Gemini if added) is a tab in it; it comes back on the one used last |
+| Alt+i | focus between the editor and the agents' sidebar (into it shows it) |
+| Alt+o | opencode, in a terminal tab (its extension has no chat view for the sidebar) |
