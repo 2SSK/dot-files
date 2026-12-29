@@ -33,9 +33,19 @@ display = "Ubuntu"
 mono = "UbuntuMono Nerd Font"
 packages = "ttf-ubuntu-font-family, ttf-ubuntu-mono-nerd"
 
-["3270"]
-name = "3270 (IBM's terminal)"
-ui = "3270 Nerd Font"
-display = "3270 Nerd Font"
-mono = "3270 Nerd Font"
-packages = "ttf-3270-nerd"
+[fixedsys]
+name = "Fixedsys Excelsior"
+ui = "Fixedsys Excelsior"
+display = "Fixedsys Excelsior"
+mono = "Fixedsys Excelsior"
+packages = "ttf-fixedsys-excelsior-linux (AUR)"
+
+# Fonts drawn smaller than the rest at the same size (shorter lowercase, narrower letters, measured
+# against Inter and JetBrains Mono): set this much larger wherever they're used. Not a collection.
+[scale]
+"UbuntuMono Nerd Font" = 1.12
+"Ubuntu Mono" = 1.12
+"Ubuntu" = 1.05
+"Iosevka Nerd Font" = 1.06
+"Iosevka Aile" = 1.05
+"Fixedsys Excelsior" = 1.20

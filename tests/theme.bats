@@ -335,7 +335,7 @@ assert c["editor.fontFamily"].startswith("GeistMono Nerd Font") and c["terminal.
 assert c["workbench.experimental.fontFamily"] == "Geist", c  # the interface (file explorer, tabs...) too
 p = json.load(open(s + "/palette.json"))["fonts"]
 assert {k: p[k] for k in ("collection", "ui", "display", "mono")} == {"collection": "geist", "ui": "Geist", "display": "Geist", "mono": "GeistMono Nerd Font"}, p
-assert p["all"]["inter"]["display"] == "Inter Display" and set(p["all"]) == {"inter", "geist", "iosevka", "ubuntu", "3270"}, p["all"]
+assert p["all"]["inter"]["display"] == "Inter Display" and set(p["all"]) == {"inter", "geist", "iosevka", "ubuntu", "fixedsys"}, p["all"]
 ' "$STATE"
 	# fontconfig: what browsers and anything asking for sans-serif or monospace get, linked into place
 	# one fixed file, not the per-render folder: a new path or mtime makes every app rescan its fonts

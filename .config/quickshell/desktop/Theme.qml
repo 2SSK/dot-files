@@ -64,6 +64,9 @@ Singleton {
 	readonly property string fontSans: fonts.ui || "Inter"
 	readonly property string fontHeading: fonts.display || fontSans
 	readonly property string fontMono: fonts.mono || "JetBrainsMono Nerd Font"
+	// Nerd Font icons (the RAM stick, the distro logo) always from a font that has them: a text font
+	// without them (Fixedsys) left Qt to borrow the glyph from any font, distorted
+	readonly property string fontIcons: "JetBrainsMono Nerd Font"
 	// the bar's text in the monospace font, as OgloTheNerd's bar has it; a theme with its own fonts in
 	// its interface font (Ubuntu); the weight the theme's (3270 has no bold)
 	readonly property string fontBar: palette.fonts?.own ? fontSans : fontMono
@@ -77,7 +80,7 @@ Singleton {
 	readonly property int textWeight: Config.fonts.weight || Font.Medium
 	// Text sizes scale with textScale to match the desktop: the terminal is 14 pt (about 19 px), GTK
 	// apps Inter 11 at 125%. The bar's own text follows the bar's height instead.
-	readonly property real textScale: (Config.fonts.scale ?? 1.15) * (style.font_scale ?? 1)
+	readonly property real textScale: (Config.fonts.scale ?? 1.15) * (style.font_scale ?? 1) * (palette.fonts?.ui_scale ?? 1)
 	// Motion: three speeds and one curve (quick off the mark, settling gently, as macOS moves) for every
 	// animation: quick for hovers and presses, normal for fades and panels, slow for the lock and pictures
 	readonly property int quick: 120
@@ -105,7 +108,8 @@ Singleton {
 	}
 	readonly property int fontSize: Math.round(Config.bar.size * 0.4) // 16 px at a 40 px bar
 	// the bar's own text and icons (15 px at a 44 px bar)
-	readonly property int barFontSize: Math.round(Config.bar.size * 0.35)
+	// (in the code font: larger for one drawn small, as fonts.toml's [scale] has it: Fixedsys 19 px)
+	readonly property int barFontSize: Math.round(Config.bar.size * 0.35 * (palette.fonts?.mono_scale ?? 1))
 	// the bar's chips: level 1, a shade more (level 2) under the pointer
 	readonly property color chip: surface
 	readonly property color chipHover: overlay

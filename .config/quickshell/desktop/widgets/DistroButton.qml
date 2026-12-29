@@ -20,7 +20,7 @@ Text {
 
 	text: logos[distro] ?? "\uf31a"
 	color: Panel.controlOpen ? Theme.fg : Theme.primaryText
-	font.family: Theme.fontMono
+	font.family: Theme.fontIcons
 	font.pixelSize: Theme.barIconSize
 	verticalAlignment: Text.AlignVCenter
 

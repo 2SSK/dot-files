@@ -17,7 +17,7 @@ Column {
 	property string mode: ""
 	property var families: []
 	property string applied: "" // "family mode" the last switch made (or being made)
-	readonly property var fontNames: ({ inter: "Inter and JetBrains Mono", geist: "Geist and Geist Mono", iosevka: "Iosevka Aile and Iosevka", ubuntu: "Ubuntu and Ubuntu Mono", "3270": "IBM 3270" })
+	readonly property var fontNames: ({ inter: "Inter and JetBrains Mono", geist: "Geist and Geist Mono", iosevka: "Iosevka Aile and Iosevka", ubuntu: "Ubuntu and Ubuntu Mono", fixedsys: "Fixedsys Excelsior" })
 	property string fontError: "" // what desktop font set said, when it refused
 	property string fontPending: "" // picked, while the theme renders it for the apps
 
@@ -224,7 +224,7 @@ Column {
 			label: "Collection"
 			hint: page.fontError || (page.fontNames[Theme.fonts.collection || "inter"] ?? "") + ", everywhere: apps, terminals, browsers and the shell."
 			Choice {
-				options: [{ value: "inter", label: "JetBrains" }, { value: "geist", label: "Geist" }, { value: "iosevka", label: "Iosevka" }, { value: "ubuntu", label: "Ubuntu" }, { value: "3270", label: "3270" }]
+				options: [{ value: "inter", label: "JetBrains" }, { value: "geist", label: "Geist" }, { value: "iosevka", label: "Iosevka" }, { value: "ubuntu", label: "Ubuntu" }, { value: "fixedsys", label: "Fixedsys" }]
 				value: page.fontPending || Theme.fonts.collection || "inter"
 				onPicked: value => page.chooseFonts(value)
 			}

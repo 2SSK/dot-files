@@ -29,10 +29,11 @@ ttf-jetbrains-mono-nerd     @nerd-font
 # the iosevka font collection (desktop font set iosevka): Iosevka Aile, and the Nerd Font for code
 ttc-iosevka-aile            -
 ttf-iosevka-nerd            -
-# the ubuntu and 3270 collections, and the ubuntu and retro themes' own fonts
+# the ubuntu and fixedsys collections, and the ubuntu theme's own fonts (fixedsys: kitty takes it as
+# monospaced through the theme's fontconfig rule)
 ttf-ubuntu-font-family      -
 ttf-ubuntu-mono-nerd        -
-ttf-3270-nerd               -
+aur:ttf-fixedsys-excelsior-linux -
 noto-fonts                  google-noto-sans-devanagari-fonts
 noto-fonts-emoji            google-noto-color-emoji-fonts
 adw-gtk-theme               adw-gtk3-theme

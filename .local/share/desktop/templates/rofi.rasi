@@ -12,5 +12,5 @@
 	error: $error;
 	font: "$font_mono 11";
 	mono: "$font_mono 10";
-	ui: "$font_ui 11";
+	ui: "$font_ui $ui_size";
 }

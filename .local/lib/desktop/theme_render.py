@@ -132,7 +132,13 @@ def lint(theme):
 
 def collections():
     with FONTS.open("rb") as f:
-        return tomllib.load(f)
+        return {k: v for k, v in tomllib.load(f).items() if k != "scale"}
+
+
+def scales():
+    """How much larger a font drawn small is set (fonts.toml's [scale]); 1 for the rest."""
+    with FONTS.open("rb") as f:
+        return tomllib.load(f).get("scale", {})
 
 
 def fonts(theme=None):
@@ -155,7 +161,10 @@ def fonts(theme=None):
     if picked.get("mono"):
         c["mono"] = picked["mono"]
     own = (theme or {}).get("style", {})  # a theme's own fonts (retro, ubuntu) over both
-    return {"collection": chosen, **{r: own.get(f"font_{r}", c[r]) for r in ("ui", "display", "mono")}}
+    out = {"collection": chosen, **{r: own.get(f"font_{r}", c[r]) for r in ("ui", "display", "mono")}}
+    sc = scales()
+    out["ui_scale"], out["mono_scale"] = sc.get(out["ui"], 1.0), sc.get(out["mono"], 1.0)
+    return out
 
 
 def variables(theme, family, mode, state):
@@ -168,8 +177,11 @@ def variables(theme, family, mode, state):
         "icon_theme": f"Tela-circle-blue-{mode}",
         # terminals see-through in dark mode; opaque in light, where a wallpaper behind greys it out
         "terminal_opacity": "0.9" if dark else "1.0",
-        **{f"font_{role}": name for role, name in fonts(theme).items()},
+        **{f"font_{role}": name for role, name in fonts(theme).items() if not role.endswith("_scale")},
     }
+    f = fonts(theme)
+    half = lambda x: f"{round(x * 2) / 2:g}"  # sizes to the half point: 15.5, 14
+    values.update({"mono_size": half(14 * f["mono_scale"]), "ui_size": half(11 * f["ui_scale"])})
     st = style(theme, mode)
     values.update({"border_width": st["border_width"], "window_radius": st["window_radius"],
                    "gap_inner": st["gap_inner"], "gap_outer": st["gap_outer"], "shadows": SHADOWS[st["shadow"]]})

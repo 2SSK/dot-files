@@ -76,7 +76,7 @@ Line {
 				// the icon as the number: the text colour, the level's colour only when it's up
 				Glyph {
 					glyph: chip.modelData.nerd ?? Icons.g(chip.modelData.glyph)
-					font.family: chip.modelData.nerd ? Theme.fontMono : Icons.family
+					font.family: chip.modelData.nerd ? Theme.fontIcons : Icons.family
 					color: reading.tint
 					font.pixelSize: Theme.barIconSize - 2
 				}

@@ -148,6 +148,21 @@ class Style(unittest.TestCase):
         self.assertIn("shadow_blur_radius 22", conf)  # "soft lift": inside the gap, not onto the frame
         self.assertIn("shadow_offset 0 6", conf)
 
+    def test_a_font_drawn_small_is_set_larger(self):
+        p = self.palette("ubuntu", "dark")  # Ubuntu Mono: narrow, short lowercase
+        self.assertEqual((p["fonts"]["mono_scale"], p["fonts"]["ui_scale"]), (1.12, 1.05))
+        self.assertIn("font_size 15.5", (self.state / "kitty.conf").read_text())  # 14 x 1.12, to the half point
+        self.assertIn("font=UbuntuMono Nerd Font:size=15.5", (self.state / "foot.ini").read_text())
+        p = self.palette("tokyonight", "dark")  # JetBrains Mono: the size as it is
+        self.assertEqual(p["fonts"]["mono_scale"], 1.0)
+        self.assertIn("font_size 14\n", (self.state / "kitty.conf").read_text())
+
+    def test_fixedsys_is_marked_monospaced_for_kitty(self):
+        tr.render("tokyonight", "dark", self.state)
+        conf = (self.state / "fontconfig.conf").read_text()
+        self.assertIn("<string>Fixedsys Excelsior</string>", conf)
+        self.assertIn('<edit name="spacing" mode="assign"><const>mono</const></edit>', conf)
+
     def test_sway_follows_the_style(self):
         tr.render("ubuntu", "dark", self.state)
         conf = (self.state / "sway-style.conf").read_text()
