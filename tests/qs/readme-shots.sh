@@ -14,6 +14,8 @@ if (($# == 0)); then # all of them, as the README shows them
 		desktop empty control launcher files emoji themes wallpapers capture settings keys bottom
 	WALL=$HOME/Wallpaper-Bank/ink/cliff-forest-dusk.png "$0" ink light "$tmp" light
 	for f in "$tmp"/*.png; do magick "$f" -quality 82 "$repo/docs/screens/$(basename "$f" .png).webp"; done
+	# the README's links get today's version, or GitHub's image cache keeps showing the old pictures
+	sed -i -E "s#(docs/screens/[a-z-]+\.webp)(\?v=[0-9-]+)?\)#\1?v=$(date +%F))#g" "$repo/README.md"
 	rm -rf "$tmp"
 	exit
 fi
