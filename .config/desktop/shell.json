@@ -10,7 +10,6 @@
         ],
         "frame": true,
         "left": [
-            "menu",
             "notifications",
             "scratchpad",
             "stats"
@@ -38,7 +37,7 @@
         "persist": true
     },
     "fonts": {
-        "collection": "geist",
+        "collection": "inter",
         "mono": "",
         "scale": 1.15,
         "ui": "",

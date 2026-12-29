@@ -63,9 +63,10 @@ Singleton {
 				property string position: "top" // top, bottom, left or right
 				property int size: 44
 				property real opacity: 0.85
-				// as OgloTheNerd's bar, balanced: the menu (distro logo), notifications, the scratchpad and
-				// the system on the left, the workspaces in the middle, the tray, battery and clock right
-				property var left: ["menu", "notifications", "scratchpad", "stats"]
+				// as OgloTheNerd's bar, balanced: notifications, the scratchpad and the system on the left,
+				// the workspaces in the middle, the tray, battery and clock on the right ("menu", the
+				// distro logo opening the control center, can go on it too)
+				property var left: ["notifications", "scratchpad", "stats"]
 				property var center: ["workspaces"]
 				property var right: ["tray", "battery", "clock"]
 			}
