@@ -206,7 +206,8 @@ home_files() { # a home with your files, settings and app caches in dot-folders,
 	run "$FILE" find "sales q3"
 	[ "$output" = "$HOME/work/reports/q3 sales.pdf" ] # every word, any order
 	run "$FILE" find reports
-	[ "$output" = "$HOME/work/reports/" ] # the folder, not the files in it
+	[ "${lines[0]}" = "$HOME/work/reports/" ] # the folder, then what's in it
+	[ "${lines[1]}" = "$HOME/work/reports/q3 sales.pdf" ]
 	run "$FILE" find sal
 	[ "${lines[0]}" = "$HOME/work/sales-old.txt" ] # a name that starts with it comes first
 }
@@ -238,4 +239,15 @@ home_files() { # a home with your files, settings and app caches in dot-folders,
 	for i in $(seq 600); do printf '%s\t%s\n' "$(date +%s)" "$HOME/a/one.md"; done >>"$XDG_STATE_HOME/desktop/file-picks"
 	"$FILE" path "$HOME/a/one.md"
 	[ "$(wc -l <"$XDG_STATE_HOME/desktop/file-picks")" -le 500 ]
+}
+
+@test "a folder found by name is followed by what's directly in it: Desktop lists ~/Desktop/*" {
+	home_files
+	mkdir -p "$HOME/Desktop/plans" "$HOME/Desktop/plans/deep" && touch "$HOME/Desktop/notes.md" "$HOME/Desktop/plans/q1.md" "$HOME/Desktop/plans/deep/far.txt"
+	run "$FILE" find desktop
+	[ "${lines[0]}" = "$HOME/Desktop/" ]
+	[[ $output == *"$HOME/Desktop/notes.md"* && $output == *"$HOME/Desktop/plans/"* ]]
+	[[ $output != *far.txt* ]] # only what's directly in it
+	run "$FILE" find "~/Desktop/" # a path still lists that folder as before
+	[[ $output == *"$HOME/Desktop/notes.md"* ]]
 }
