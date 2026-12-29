@@ -3,16 +3,16 @@
 My Arch Linux desktop: **sway (swayfx)** with a [Quickshell](https://quickshell.org) desktop shell,
 and a minimal **i3** (polybar, rofi, dunst) on the same keys, with one theme that colours everything.
 
-![The desktop: tmux, Neovim and lazygit under the bar](docs/screens/desktop.webp)
+![The desktop: Neovim and git log under the bar, in the frame](docs/screens/desktop.webp)
 
 | | |
 |:---:|:---:|
-| ![The static bar](docs/screens/desktop-static.webp) The static bar | ![The control center](docs/screens/control-center.webp) The control center, one shape with the bar |
-| ![Launcher](docs/screens/launcher.webp) Launcher | ![File search](docs/screens/files.webp) Files, as Nautilus finds them |
-| ![Emoji](docs/screens/emoji.webp) Emoji, and a screenshot toast | ![Wallpapers](docs/screens/wallpapers.webp) Wallpapers |
+| ![The bar and frame](docs/screens/desktop-static.webp) The bar, carried on round the screen as a frame | ![The control center](docs/screens/control-center.webp) The control center, one shape with the bar |
+| ![Launcher](docs/screens/launcher.webp) Launcher | ![File search](docs/screens/files.webp) Files, as Nautilus finds them; the ones you pick come first |
+| ![Emoji](docs/screens/emoji.webp) Emoji | ![Wallpapers](docs/screens/wallpapers.webp) Wallpapers |
 | ![Themes](docs/screens/themes.webp) Themes | ![Screenshot and recording](docs/screens/capture.webp) Screenshot and recording |
 | ![Settings](docs/screens/settings.webp) Settings | ![Bar at the bottom](docs/screens/bar-bottom.webp) The bar, full width at the bottom |
-| ![A light theme](docs/screens/light-theme.webp) A light theme | ![Keys](docs/screens/keys.webp) Every key, searchable |
+| ![A light theme](docs/screens/light-theme.webp) Ink, a light theme to code in | ![Keys](docs/screens/keys.webp) Every key, searchable |
 
 - **Desktop shell** on sway (`qs -c desktop`): a bar per screen (full width, workspace chips, CPU and
   memory, carried on round the screen as a thin frame), control center (Wi-Fi, Bluetooth, power profiles, media, calendar),
