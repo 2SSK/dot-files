@@ -2,7 +2,32 @@
 # The desktop shell (Quickshell), as the desktop-shell service runs it. On Wayland whatever the login
 # said: sway started from a console leaves XDG_SESSION_TYPE=tty, and Qt would then pick X11 (through
 # Xwayland), where the shell's panels can't work.
+#
+# `shell start` (sway's startup, after it hands the service its environment): the service keeps
+# restarting after a logout (Restart=always), so at the next login it may already run with the old
+# session's environment, and a plain start leaves it so. Restarted when its sway socket isn't this
+# session's; left alone on a config reload (the same socket).
 set -euo pipefail
+
+if [[ ${1:-} == start ]]; then
+	unit=desktop-shell.service
+	pid=$(systemctl --user show "$unit" -p MainPID --value)
+	running=$(tr '\0' '\n' <"${DESKTOP_PROC_DIR:-/proc}/$pid/environ" 2>/dev/null | sed -n 's/^SWAYSOCK=//p') || true
+	systemctl --user reset-failed "$unit" 2>/dev/null || true # the restarts after a logout may hit the start limit
+	if [[ $pid != 0 && $running != "${SWAYSOCK:-}" ]]; then
+		systemctl --user restart "$unit"
+	else
+		systemctl --user start "$unit"
+	fi
+	exit
+fi
+
+# a socket that's gone: the session that gave this environment has ended (a logout). A shell on it
+# would see no workspaces and no focused screen; sway's `shell start` brings it up on the new one.
+if [[ -n ${SWAYSOCK:-} && ! -S $SWAYSOCK ]]; then
+	echo "shell: $SWAYSOCK is gone (the session ended); waiting for sway's start" >&2
+	exit 1
+fi
 [[ -z ${WAYLAND_DISPLAY:-} ]] || export QT_QPA_PLATFORM=wayland
 
 # Hybrid laptops: the shell draws on the GPU the screen hangs off. When that isn't NVIDIA, Mesa's EGL
