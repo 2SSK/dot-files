@@ -30,7 +30,7 @@ alias ga='git add' gap='git add --patch' gc='git commit' gp='git push' gu='git p
 alias gb='git branch' gsw='git switch' gm='git merge' grb='git rebase' gr='git reset' gcl='git clone'
 alias gl='git log --graph --all --pretty=format:"%C(magenta)%h %C(white) %an  %ar%C(blue)  %D%n%s%n"'
 
-alias dco='docker compose' dps='docker ps' dpa='docker ps -a' dx='docker exec -it'
+alias dco='docker compose' dps='docker ps --format "table {{.ID}}\t{{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"' dpa='docker ps -a --format "table {{.ID}}\t{{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"' dx='docker exec -it'
 
 # u upgrades everything, i installs, r removes with what nothing else needs: yay (repo and AUR
 # alike) on Arch, dnf on Fedora
