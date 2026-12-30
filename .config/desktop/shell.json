@@ -37,7 +37,7 @@
         "persist": true
     },
     "fonts": {
-        "collection": "fixedsys",
+        "collection": "inter",
         "mono": "",
         "scale": 1.15,
         "ui": "",

@@ -27,7 +27,7 @@ usage() {
 read -r -d '' program <<'PY' || true
 import json, os, sys, tomllib
 path, config, what, *args = sys.argv[1:]
-known = {k: v for k, v in tomllib.load(open(path, "rb")).items() if k != "scale"}
+known = {k: v for k, v in tomllib.load(open(path, "rb")).items() if k not in ("scale", "pixel")}
 installed = {name.strip() for line in os.environ["FONTS_INSTALLED"].splitlines() for name in line.split(",")}
 try:
     settings = json.load(open(config))

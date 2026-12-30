@@ -49,3 +49,11 @@ packages = "ttf-fixedsys-excelsior-linux (AUR)"
 "Iosevka Nerd Font" = 1.06
 "Iosevka Aile" = 1.05
 "Fixedsys Excelsior" = 1.20
+
+# Pixel fonts: letters built from square pixels on a grid, crisp only where a font pixel is a whole
+# number of screen pixels. Hinting off for them (fontconfig), which only bends their edges. The value
+# is a code size (kitty, foot, st) measured crisp on the laptop's screen in a headless sway, or 0 for
+# none found: then the [scale] size. At scale 1.18 Fixedsys was crisp at 20.36; at 1.2 (now) and
+# 1.15 nothing near 2 screen pixels a font pixel was. Not a collection.
+[pixel]
+"Fixedsys Excelsior" = 0

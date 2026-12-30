@@ -124,6 +124,21 @@ class Style(unittest.TestCase):
         finally:
             (config / "shell.json").unlink()
 
+    def test_a_pixel_font_gets_no_hinting_and_its_crisp_size_when_one_is_known(self):
+        # Fixedsys: a 16-pixel grid; no crisp size found at the laptop's 1.2, so its [scale] size
+        config = Path(os.environ["XDG_CONFIG_HOME"]) / "desktop"
+        config.mkdir(parents=True, exist_ok=True)
+        (config / "shell.json").write_text(json.dumps({"fonts": {"collection": "fixedsys"}}))
+        try:
+            self.palette("tokyonight", "dark")
+            self.assertIn("font_size 17\n", (self.state / "kitty.conf").read_text())  # 14 x 1.2
+            self.assertIn("font=Fixedsys Excelsior:size=17", (self.state / "foot.ini").read_text())
+            conf = (self.state / "fontconfig.conf").read_text()
+            rule = conf[conf.index('<match target="font">\n    <test name="family"><string>Fixedsys Excelsior'):]
+            self.assertIn('<edit name="hinting" mode="assign"><bool>false</bool></edit>', rule[:rule.index("</match>")])
+        finally:
+            (config / "shell.json").unlink()
+
     def test_kitty_s_cursor_leaves_a_comet_tail_in_every_theme_retro_too(self):
         self.palette("gruvbox", "dark")
         state = self.state

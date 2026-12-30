@@ -132,13 +132,19 @@ def lint(theme):
 
 def collections():
     with FONTS.open("rb") as f:
-        return {k: v for k, v in tomllib.load(f).items() if k != "scale"}
+        return {k: v for k, v in tomllib.load(f).items() if k not in ("scale", "pixel")}
 
 
 def scales():
     """How much larger a font drawn small is set (fonts.toml's [scale]); 1 for the rest."""
     with FONTS.open("rb") as f:
         return tomllib.load(f).get("scale", {})
+
+
+def pixel_fonts():
+    """Pixel fonts and their crisp code size (fonts.toml's [pixel])."""
+    with FONTS.open("rb") as f:
+        return tomllib.load(f).get("pixel", {})
 
 
 def fonts(theme=None):
@@ -181,7 +187,15 @@ def variables(theme, family, mode, state):
     }
     f = fonts(theme)
     half = lambda x: f"{round(x * 2) / 2:g}"  # sizes to the half point: 15.5, 14
-    values.update({"mono_size": half(14 * f["mono_scale"]), "ui_size": half(11 * f["ui_scale"])})
+    pixel = pixel_fonts()
+    values.update({
+        # a pixel font at its exact crisp size, not rounded
+        "mono_size": f"{pixel[f['mono']]:g}" if pixel.get(f["mono"]) else half(14 * f["mono_scale"]),
+        "ui_size": half(11 * f["ui_scale"]),
+        "pixel_font_rules": "".join(
+            f'  <match target="font">\n    <test name="family"><string>{name}</string></test>\n'
+            '    <edit name="hinting" mode="assign"><bool>false</bool></edit>\n  </match>\n' for name in pixel),
+    })
     st = style(theme, mode)
     values.update({"border_width": st["border_width"], "window_radius": st["window_radius"],
                    "gap_inner": st["gap_inner"], "gap_outer": st["gap_outer"], "shadows": SHADOWS[st["shadow"]]})

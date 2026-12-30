@@ -1,3 +1,5 @@
 # The laptop panel at the left; sway puts each external screen (no position here) to the right of
 # it, as desktop displays does on i3. Which workspaces go where is i3's workspaces.conf.
-output eDP-1 scale 1 pos 0 0
+# the panel is 143 ppi: drawn at 1.2, exactly 1600x1000 in app pixels (whole-pixel layout), so text
+# gets more pixels; fonts.toml's [pixel] sizes are measured at this scale
+output eDP-1 scale 1.2 pos 0 0
